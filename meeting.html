@@ -1396,7 +1396,8 @@ const STONE={calm:'<img src="assets/malang-thumb.png">',anx:'<img src="assets/ma
   exc:'<img src="assets/malang-excited.png"><img src="assets/malang-excited.png" style="mix-blend-mode:screen;opacity:.6">',
   angry:'<img src="assets/malang-red-angry.png">',none:'<img src="assets/no-stone.png">'};
 const stn=k=>`<div class="stn${k==='none'?' none':''}">${STONE[k]}</div>`;
-const todayK=()=>convoDone?'anx':'calm';
+/* 규칙(모든 프로토타입): 주간·월간에 쌓이는 말랑이는 하루가 끝나야 받는 결과라, 오늘 칸은 비워 둔다 */
+const todayK=()=>'none';
 // 12월 기록: 대화한 날만 스톤, 나머지는 빈 스톤
 const DEC={7:'exc',8:'calm',9:'calm',10:'anx',11:'calm',12:'calm',13:'exc',14:'calm',15:'anx'}; // 12.7 처음 만난 뒤 매일 대화
 function tension(el,labels,pts,peakI,sel){
@@ -1421,8 +1422,8 @@ function rhythm(el,labels,bars,sel){
 function renderWeek(){
   const wd=['월','화','수','목','금','토','일'];
   $('#twHead').innerHTML=wd.map((d,i)=>`<span${i===2?' class="td"':''}>${d}</span>`).join('');
-  $('#twStones').innerHTML=['calm','calm',todayK(),'none','none','none','none'].map(stn).join('');
-  $('#twBrief').textContent=convoDone?'이번 주는 회의가 있던 오늘 가장 불안했어요':'이번 주는 평온한 날이 많았어요';
+  $('#twStones').innerHTML=['calm','anx',todayK(),'none','none','none','none'].map(stn).join('');
+  $('#twBrief').textContent='이번 주는 평온한 날이 많았어요';
   // 월 밤 23:40→06:40, 화 밤 00:40→07:20 (오늘 새벽, 일간과 동일)
   rhythm($('#twRhy'),wd,[[23.67,6.67,'#9b6bf2'],[0.67,7.33,'#c9b0f9']],1);
   if(convoDone){$('#twTenTx').textContent='수요일에 가장 긴장했어요';tension($('#twChart'),wd,[24,14,0],2,2);
@@ -1442,7 +1443,7 @@ function renderMonth(){
   }
   $('#tmCal').innerHTML=h;
   $('#tmBrief').textContent='12월은 평온한 날이 가장 많았어요';
-  $('#tmBriefF').textContent=convoDone?'대화한 날 10일, 오늘 불안 스톤을 받았어요':'대화한 날 10일, 스톤 10개를 모았어요';
+  $('#tmBriefF').textContent='지난 9일 동안 스톤 9개를 모았어요';
   rhythm($('#tmRhy'),['1주','2주','3주','4주','5주'],[[23.5,6.83,'#9b6bf2'],[23.83,7,'#c9b0f9'],[0.33,7.17,'#d1d6db']],2);
   if(convoDone){$('#tmTenTx').textContent='3주차에 가장 긴장했어요';tension($('#tmChart'),['1주','2주','3주','4주','5주'],[22,16,0],2,2);
     $('#tmReco').innerHTML='마음이 무거운 날엔 잠들기 30분 전<br>휴대폰을 내려놓아 볼까요?';$('#tmRecoF').textContent='이번 달 감정과 긴장도를 보고 골랐어요';}
