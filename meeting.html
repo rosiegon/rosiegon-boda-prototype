@@ -103,10 +103,10 @@ button.nb:active{transform:scale(.97)}
 @keyframes buzz{0%,100%{translate:0 0}15%{translate:-2px 0}30%{translate:2px 0}45%{translate:-2px 0}60%{translate:2px 0}75%{translate:-1px 0}}
 #sbar.lockbar #clock{opacity:0}
 /* 시나리오 패널 (폰 밖) */
-#story{position:fixed;left:40px;top:50%;transform:translateY(-50%);width:300px;font-family:"Pretendard Variable",sans-serif;color:#d9d9e1}
+#story{position:fixed;left:max(24px,calc(50% - 600px));top:24px;width:340px;font-family:"Pretendard Variable",sans-serif;color:#d9d9e1}
 #story.hide{display:none}
 #story .k{font-size:13px;font-weight:700;color:#9b6bf2}
-#story h1{margin:6px 0 18px;font-size:20px;font-weight:800;line-height:1.4;color:#f2f2f2;letter-spacing:-.3px}
+#story h1{margin:6px 0 4px;font-size:20px;font-weight:800;line-height:1.4;color:#f2f2f2;letter-spacing:-.3px}
 #story ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 #story li{display:flex;gap:12px;padding:10px 12px;border-radius:14px;background:#17171b;border:1px solid transparent;transition:background .3s,border-color .3s}
 #story li .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#26262c;color:#8e94a1}
@@ -115,6 +115,12 @@ button.nb:active{transform:scale(.97)}
 #story li.on{background:#221a33;border-color:rgba(141,67,243,.55)}
 #story li.on .n{background:#8d43f3;color:#fff}
 #story li.done .n{background:#3a2a5c;color:#cbb3ff}
+#story h2{margin:18px 0 8px;font-size:12px;font-weight:600;color:#6c7382}
+#story .prob{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#story .prob p{font-size:12px;line-height:1.5;color:#8e94a1;background:#17171b;border-radius:10px;padding:10px}
+#story .prob b{display:block;font-size:11px;color:#e05a5a;margin-bottom:2px}
+#story{max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:none}
+#story::-webkit-scrollbar{display:none}
 #story .nx{margin-top:14px;width:100%;height:44px;border-radius:12px;background:#8d43f3;color:#fff;font-size:14px;font-weight:600}
 #story .nx:disabled{opacity:.35;cursor:default}
 
@@ -847,15 +853,23 @@ div.mr:active{background:none}
 
 </div></div>
 <aside id="story">
-  <p class="k">Scenario · 회의</p>
-  <h1>업무 부담 / 대인관계 상황에서의<br>감정 관리</h1>
+  <p class="k">Scenario 1</p>
+  <h1>업무 부담 / 대인관계 상황에서의<br>감정 관리를 원함</h1>
+  <h2>기존 감정 관리 앱 (컷 1–4)</h2>
+  <div class="prob">
+    <p><b>컷 1</b>회의 중 '스트레스 수치 높음' 알림이 옴</p>
+    <p><b>컷 2</b>햅틱과 함께 폰·워치에 빨간 표시가 뜸</p>
+    <p><b>컷 3</b>속마음이 드러난 것 같아 민망함</p>
+    <p><b>컷 4</b>조용히, 상황에 맞게 알려주는 서비스는 없을까?</p>
+  </div>
+  <h2>BODA (컷 5–8 이후) · 인터랙션</h2>
   <ol id="stSteps">
-    <li><span class="n">1</span><div><b>회의 전, 미리 알림</b><small>캘린더 일정을 보고 "끝나면 말 걸게요"라고 먼저 알려요</small></div></li>
-    <li><span class="n">2</span><div><b>회의 중엔 조용히</b><small>긴장도가 올라가도 폰과 워치에 알림을 띄우지 않아요</small></div></li>
-    <li><span class="n">3</span><div><b>회의가 끝나면 말 걸기</b><small>잠금화면엔 감정이 드러나지 않게 다정한 한마디만</small></div></li>
-    <li><span class="n">4</span><div><b>대화로 털어놓기</b><small>사무실이라 음성에서 텍스트로 이어가요</small></div></li>
-    <li><span class="n">5</span><div><b>오늘의 스톤</b><small>대화가 끝나면 감정이 스톤으로 남아요</small></div></li>
-    <li><span class="n">6</span><div><b>트렌드에서 돌아보기</b><small>회의 시간의 긴장도와 추천을 확인해요</small></div></li>
+    <li><span class="n">1</span><div><b>10:15 일정 시작 전</b><small>컷 6 · 잠금화면에 BODA 알림이 올라와요 · 화면을 누르면 회의 시간으로 넘어가요</small></div></li>
+    <li><span class="n">2</span><div><b>10:30 – 11:30 일정 중</b><small>컷 7–8 · "알림을 멈췄어요" 표시와 함께 시계만 흘러가요 · 자동으로 진행</small></div></li>
+    <li><span class="n">3</span><div><b>11:32 일정이 끝나면</b><small>"회의 수고 많았어요" 알림이 와요 · 알림을 누르면 앱이 열려요</small></div></li>
+    <li><span class="n">4</span><div><b>대화하기 → 오늘의 대화</b><small>음성으로 시작 · "텍스트로 이야기하기"를 눌러 채팅으로 · 입력창을 눌러 답장, 보내기 · "정리하기"</small></div></li>
+    <li><span class="n">5</span><div><b>오늘의 스톤</b><small>캡슐이 숨 쉬듯 말랑이다 꾹 눌려 튀어 오르며 사라지고, 노란 말랑이(불안)가 솟았다 착지해요 · "확인"</small></div></li>
+    <li><span class="n">6</span><div><b>홈 → 트렌드</b><small>탭바에서 트렌드 · 일간/주간/월간 전환 · 주간·월간의 오늘 칸은 하루가 끝나야 채워져요</small></div></li>
   </ol>
   <button class="nx" id="stNext">다음</button>
 </aside>
