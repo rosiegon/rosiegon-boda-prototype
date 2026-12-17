@@ -121,6 +121,9 @@ button.nb:active{transform:scale(.97)}
 #story .prob b{display:block;font-size:11px;color:#e05a5a;margin-bottom:2px}
 #story{max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:none}
 #story::-webkit-scrollbar{display:none}
+@keyframes sway{0%,100%{transform:rotate(-4deg) scale(1,1)}50%{transform:rotate(4deg) scale(1.02,.98)}}
+.tr-cal .dc .stn:not(.none){animation:sway 3.2s ease-in-out infinite;transform-origin:50% 92%}
+.tr-cal .dc:nth-child(3n) .stn{animation-delay:-1.1s}.tr-cal .dc:nth-child(3n+1) .stn{animation-delay:-2.2s}.tr-cal .dc:nth-child(2n) .stn{animation-duration:3.6s}
 #story li{cursor:pointer}
 #story li:not(.on):hover{background:#1e1e24}
 #story .nx{margin-top:14px;width:100%;height:44px;border-radius:12px;background:#8d43f3;color:#fff;font-size:14px;font-weight:600}
@@ -1108,6 +1111,9 @@ const CH={
   star:{body:'assets/ch-star-body.png',eyes:'assets/ch-star-eyes.png',blend:.4,eyeC:[.4411,.524],eyePts:[[207.8,262.4],[233.2,261.5]],B:.93,CX:.486,H:.836},
   cone:{body:'assets/ch-cone-body.png',eyes:'assets/ch-cone-eyes.png',blend:.4,eyeC:[.5065,.4748],eyePts:[[232.8,237.5],[273.7,237.3]],B:.934,CX:.499,H:.876}
 };
+/* 감정별 표정 (모든 프로토타입 공통): 캡슐부터 오늘 감정의 눈 */
+const eyesFor=(ch,emo)=>!emo||emo==='calm'?CH[ch].eyes:ch==='round'?`assets/malang-eyes-${emo}.png`:`assets/ch-${ch}-eyes-${emo}.png`;
+const EMO='anx';
 const HOME_CY=.449, SET_CY=.4685;
 /* 바닥선이 같은 자리에 오도록 세로 위치를 맞춘다 */
 const cyFor=(c,base,S,Hh)=>base+(CH.round.B-CH[c].B)*S/Hh;
@@ -1122,7 +1128,7 @@ function pickCh(c,quiet){setCh=c;markCh(c);setJ.setShape({...CH[c],cy:cyFor(c,SE
 $$('#thumbs .th[data-ch]').forEach(t=>t.onclick=()=>{if(t.dataset.ch!==setCh)pickCh(t.dataset.ch);t.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'});});
 $('#moreBtn').onclick=()=>go('settings');
 $('#setBack').onclick=()=>back();
-$('#saveBtn').onclick=()=>{homeSoft=setSoft;homeJ.setSoft(SOFT[homeSoft]);if(homeCh!==setCh){homeCh=setCh;homeJ.setShape({...CH[homeCh],cy:cyFor(homeCh,HOME_CY,320,460)});voiceJ.setShape({...CH[homeCh],cy:cyFor(homeCh,.469,280,420)});}back();};
+$('#saveBtn').onclick=()=>{homeSoft=setSoft;homeJ.setSoft(SOFT[homeSoft]);if(homeCh!==setCh){homeCh=setCh;homeJ.setShape({...CH[homeCh],eyes:eyesFor(homeCh,convoDone?EMO:'calm'),cy:cyFor(homeCh,HOME_CY,320,460)});voiceJ.setShape({...CH[homeCh],eyes:eyesFor(homeCh,convoDone?EMO:'calm'),cy:cyFor(homeCh,.469,280,420)});}back();};
 $('#addBtn').onclick=()=>go('collection',{type:'sheet'});
 $('#colClose').onclick=()=>back();
 $('#lockTile').onclick=e=>e.currentTarget.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:320});
@@ -1343,7 +1349,7 @@ function showChips(id){
 HOOK.capsule=()=>{
   /* 캡슐 안 말랑이: 지금 키우는 말랑이 모양 + 오늘의 감정 색 */
   {const im=$('#capInImg');if(homeCh==='round'){im.src='assets/malang-yellow.png';im.style.filter='';}else{im.src=`assets/ch-${homeCh}-th.png`;im.style.filter=`hue-rotate(${ANX}deg)`;}}
-  capJ.setShape({...CH[homeCh],...(homeCh==='round'?{eyes:ANX_EYES}:{}),cy:.5}); // 캡슐에서 나온 말랑이는 불안한 눈(안쪽 꼬리가 올라간 걱정 눈)
+  capJ.setShape({...CH[homeCh],eyes:eyesFor(homeCh,EMO),cy:.5}); // 캡슐에서 나온 말랑이는 불안한 눈(안쪽 꼬리가 올라간 걱정 눈)
   const S=$('#capsule'), box=$('#capBox'), cap=$('#capImg'), mal=$('#capJelly'), gl=$('#capGlow'), fl=$('#capFlash'), ring=$('#capRing'), burst=$('#capBurst');
   const halo=$$('#capsule img[src*="halo"]');
   const tx=$$('#capsule .capTx'); tx.forEach(e=>e.style.transition='none'); S.classList.remove('show'); void S.offsetWidth; tx.forEach((e,i)=>{e.style.transition='';e.style.transitionDelay=(i*90)+'ms';}); mal.style.opacity=0; gl.style.opacity=0; cap.style.opacity=1; burst.innerHTML='';
@@ -1389,7 +1395,7 @@ $$('#capImg img').forEach(i=>i.decode&&i.decode().catch(()=>{}));
 let convoDone=false;
 $('#capOk').onclick=()=>{
   $('#homeLine').textContent='회의 수고 많았어요';
-  convoDone=true; trendOK=true; homeJ.setHue(ANX,true); voiceJ.setHue(ANX,true);
+  convoDone=true; trendOK=true; homeJ.setShape({eyes:eyesFor(homeCh,EMO)}); voiceJ.setShape({eyes:eyesFor(homeCh,EMO)}); homeJ.setHue(ANX,true); voiceJ.setHue(ANX,true);
   $$('.vbg:not(.red) .hv').forEach(i=>i.style.filter=`hue-rotate(${(+i.dataset.h)*ANX/80}deg)`);
   $('#vState').textContent='듣는 중'; $('#toText').classList.remove('hint');
   go('home',{type:'fade',root:true});
@@ -1526,7 +1532,7 @@ function renderMyMal(){
 }
 function applyCh(c){
   homeCh=c; setCh=c;
-  homeJ.setShape({...CH[c],cy:cyFor(c,HOME_CY,320,460)}); voiceJ.setShape({...CH[c],cy:cyFor(c,.469,280,420)});
+  homeJ.setShape({...CH[c],eyes:eyesFor(c,convoDone?EMO:'calm'),cy:cyFor(c,HOME_CY,320,460)}); voiceJ.setShape({...CH[c],eyes:eyesFor(c,convoDone?EMO:'calm'),cy:cyFor(c,.469,280,420)});
 }
 function swapMal(c){
   if(c===homeCh)return;
@@ -1592,6 +1598,7 @@ function openFromLock(){ if(lStage!==2||busy)return; lRun++; lStage=3; go('voice
 $('#lock').addEventListener('click',e=>{ if(e.target.closest('.lbtn'))return; if(lStage===0&&$('#lHint').textContent)lockStage(1); });
 HOOK.lock=()=>lockStage(0);
 RESETS.push(()=>{lRun++;lStage=0;});
+RESETS.push(()=>{[homeJ,voiceJ].forEach(j=>{if(j.o.eyes!==CH.round.eyes)j.setShape({eyes:CH.round.eyes});});});
 
 /* ===== 시나리오 패널 ===== */
 const STEP_OF={voice:3,chat:3,capsule:4,home:4,trend:5,my:5,myMal:5,noti:5,notiSet:5,notiPick:5,settings:5,collection:5};
