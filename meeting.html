@@ -570,13 +570,19 @@ div.mr:active{background:none}
 
 <!-- 10. 말랑이 콜렉션 (모달) -->
 <section class="scr" id="collection" data-sb="b" style="background:linear-gradient(#222327 14.038%,#131316)">
-  <div class="a" style="left:0;top:0;width:360px;height:108px;background:#222327"></div>
-  <p class="a m lh" style="left:96px;top:61px;width:168px;text-align:center;font-size:20px;color:#fafafb">말랑이 콜렉션</p>
-  <button class="a-ic a" id="colClose" style="left:312px;top:60px" aria-label="닫기"><img src="assets/close.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"></button>
+  <div class="a" style="left:0;top:0;width:360px;height:780px;overflow-y:auto;scrollbar-width:none"><div style="position:relative;width:360px;height:860px">
   <div class="ctile" style="left:16px;top:112px"><img class="a" src="assets/malang-thumb.png" style="left:24px;top:28px;width:110px;height:110px"><img class="a" src="assets/malang-thumb.png" style="left:24px;top:28px;width:110px;height:110px;mix-blend-mode:screen;opacity:.8"></div>
   <div class="ctile" style="left:182px;top:112px"><img class="a" src="assets/rabbit.png" style="left:24px;top:28px;width:110px;height:110px"><img class="a" src="assets/rabbit.png" style="left:24px;top:28px;width:110px;height:110px;mix-blend-mode:screen"></div>
   <div class="ctile" style="left:16px;top:294px"><img class="a" src="assets/flower.png" style="left:19px;top:23px;width:120px;height:120px"><img class="a" src="assets/flower.png" style="left:19px;top:23px;width:120px;height:120px;mix-blend-mode:screen;opacity:.6"></div>
-  <button class="ctile" id="lockTile" style="left:182px;top:294px" aria-label="잠긴 말랑이"><img class="a" src="assets/star.png" style="left:24px;top:28px;width:110px;height:110px;opacity:.5"><img class="a" src="assets/lock.svg" style="left:67px;top:71px;width:24px;height:24px"></button>
+  <div class="ctile" style="left:182px;top:294px"><img class="a" src="assets/ch-star-th.png" style="left:24px;top:28px;width:110px;height:110px"></div>
+  <div class="ctile" style="left:16px;top:476px"><img class="a" src="assets/ch-bowl-th.png" style="left:24px;top:28px;width:110px;height:110px"></div>
+  <div class="ctile" style="left:182px;top:476px"><img class="a" src="assets/ch-gem-th.png" style="left:24px;top:28px;width:110px;height:110px"></div>
+  <div class="ctile" style="left:16px;top:658px"><img class="a" src="assets/ch-cone-th.png" style="left:24px;top:28px;width:110px;height:110px"></div>
+  </div></div>
+  <div class="a" style="left:0;top:0;width:360px;height:108px;background:#222327"></div>
+  <p class="a m lh" style="left:96px;top:61px;width:168px;text-align:center;font-size:20px;color:#fafafb">말랑이 콜렉션</p>
+  <button class="a-ic a" id="colClose" style="left:312px;top:60px" aria-label="닫기"><img src="assets/close.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"></button>
+  <button id="lockTile" hidden></button>
 </section>
 
 <!-- 11. 알림 -->
@@ -663,7 +669,11 @@ div.mr:active{background:none}
   <div class="a" id="capRing" style="left:130px;top:184px;width:100px;height:100px;border-radius:50%;border:2px solid rgba(255,237,250,.8);opacity:0;pointer-events:none"></div>
   <div class="a" id="capBurst" style="left:180px;top:234px;width:0;height:0"></div>
   <div class="a" id="capBox" style="left:80px;top:134px;width:200px;height:200px">
-    <img class="a" id="capImg" src="assets/capsule-yellow.png" style="inset:0;width:100%;height:100%;filter:drop-shadow(0 40px 80px #441f70)">
+    <div class="a" id="capImg" style="inset:0;filter:drop-shadow(0 40px 80px #441f70)">
+      <img class="a" src="assets/capsule-empty.png" style="inset:0;width:100%;height:100%">
+      <div class="a" id="capIn" style="left:34px;top:30px;width:132px;height:132px;filter:blur(1.2px);opacity:.92"><img class="a" id="capInImg" src="assets/malang-yellow.png" style="inset:0;width:100%;height:100%"></div>
+      <img class="a" src="assets/capsule-empty.png" style="inset:0;width:100%;height:100%;opacity:.95;-webkit-mask-image:linear-gradient(135deg,rgba(0,0,0,.2) 0%,rgba(0,0,0,.24) 50%,rgba(0,0,0,.72) 58%,rgba(0,0,0,.85) 100%);mask-image:linear-gradient(135deg,rgba(0,0,0,.2) 0%,rgba(0,0,0,.24) 50%,rgba(0,0,0,.72) 58%,rgba(0,0,0,.85) 100%)">
+    </div>
     <canvas class="a jelly" id="capJelly" style="left:-50px;top:-50px;width:300px;height:300px;opacity:0"></canvas>
     <div class="a" id="capGlow"></div>
   </div>
@@ -1307,6 +1317,9 @@ function showChips(id){
 
 /* 오늘의 스톤: 캡슐이 흔들리다 팡! 터지며 말랑이가 나온다 */
 HOOK.capsule=()=>{
+  /* 캡슐 안 말랑이: 지금 키우는 말랑이 모양 + 오늘의 감정 색 */
+  {const im=$('#capInImg');if(homeCh==='round'){im.src='assets/malang-yellow.png';im.style.filter='';}else{im.src=`assets/ch-${homeCh}-th.png`;im.style.filter=`hue-rotate(${ANX}deg)`;}}
+  capJ.setShape({...CH[homeCh],cy:.5});
   const S=$('#capsule'), box=$('#capBox'), cap=$('#capImg'), mal=$('#capJelly'), gl=$('#capGlow'), fl=$('#capFlash'), ring=$('#capRing'), burst=$('#capBurst');
   const halo=$$('#capsule img[src*="halo"]');
   const tx=$$('#capsule .capTx'); tx.forEach(e=>e.style.transition='none'); S.classList.remove('show'); void S.offsetWidth; tx.forEach((e,i)=>{e.style.transition='';e.style.transitionDelay=(i*90)+'ms';}); mal.style.opacity=0; gl.style.opacity=0; cap.style.opacity=1; burst.innerHTML='';
@@ -1460,7 +1473,7 @@ $$('#trSeg button').forEach(b=>b.onclick=()=>{if(!b.classList.contains('on'))trV
 
 /* ===== 마이페이지 · 내 말랑이 ===== */
 const SPEC={round:'기본 말랑이',rabbit:'토끼',flower:'꽃 말랑이',bowl:'반구 말랑이',gem:'보석 말랑이',star:'별 말랑이',cone:'콘 말랑이'};
-const OWNED=['round','rabbit','star'];
+const OWNED=['round','rabbit','flower','bowl','gem','star','cone'];
 // 지금 기분 색이 입혀진 말랑이 (회의 대화 후엔 노랑)
 function malImg(c,mood){
   if(c==='round') return mood&&convoDone?'<div class="mal"><img src="assets/malang-yellow.png"><img src="assets/malang-yellow.png" style="mix-blend-mode:screen;opacity:.5"></div>':'<div class="mal"><img src="assets/malang-thumb.png"><img src="assets/malang-thumb.png" style="mix-blend-mode:screen;opacity:.8"></div>';
