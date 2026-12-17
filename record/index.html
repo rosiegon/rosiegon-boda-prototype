@@ -1262,7 +1262,7 @@ const SCRIPT=[
   {u:'"그건 좀 아닌 것 같은데요" 이 한마디. 끝까지 듣지도 않고',b:['준비한 걸 끝까지 말하지 못하면 더 속상하죠','고은님이 이상한 게 아니에요'],h:ANX,t:'오후 7:19'},
   {u:'근데 나 일기 같은 건 제대로 써본 적이 없어서 요즘 내가 어떤지 잘 모르겠어',b:['따로 적지 않아도 괜찮아요','매일 짧게 들려준 이야기들로 흐름이 보여요'],h:ANX*.85,t:'오후 7:20'},
   {u:'진짜? 그럼 나 요즘 어땠는데?',b:['목요일 주간회의가 있는 날마다 마음이 가라앉았어요','대신 일요일에 걷고 온 다음엔 금방 가벼워졌고요'],h:ANX*.75,t:'오후 7:21'},
-  {u:'아 그러네… 몰랐다. 좀 정리되는 느낌이야',b:['다행이에요. 오늘 이야기도 흐름에 이어 둘게요','오늘은 여기까지 정리할까요?'],h:ANX*.65,t:'오후 7:22',end:1}
+  {u:'아 그러네… 몰랐다. 좀 정리되는 느낌이야',b:['다행이에요. 오늘 이야기도 잘 담아 둘게요','오늘은 여기까지 정리할까요?'],h:ANX*.65,t:'오후 7:22',end:1}
 ];
 const MORE={u:'이번 주말에도 좀 걸어야겠다',b:['좋아요. 일요일에 한 번 더 걸어봐요','오늘은 여기까지 정리할까요?'],h:ANX*.55,t:'오후 7:23',end:1};
 const L=$('#chatList'); let chatStarted=false, step=0, pending=null, typing=false, curHue=0;
@@ -1392,7 +1392,7 @@ HOOK.capsule=()=>{
 };
 let convoDone=false;
 $('#capOk').onclick=()=>{
-  $('#homeLine').textContent='오늘 이야기, 흐름에 이어 뒀어요';
+  $('#homeLine').textContent='오늘 많이 속상했죠';
   convoDone=true; trendOK=true; homeJ.setHue(ANX,true); voiceJ.setHue(ANX,true);
   $$('.vbg:not(.red) .hv').forEach(i=>i.style.filter=`hue-rotate(${(+i.dataset.h)*ANX/80}deg)`);
   $('#vState').textContent='듣는 중'; $('#toText').classList.remove('hint');
@@ -1475,7 +1475,7 @@ function renderWeek(){
   const wd=['월','화','수','목','금','토','일'];
   $('#twHead').innerHTML=wd.map((d,i)=>`<span${i===3?' class="td"':''}>${d}</span>`).join('');
   $('#twStones').innerHTML=['calm','calm','calm',todayK(),'none','none','none'].map(stn).join('');
-  $('#twBrief').textContent=convoDone?'이번 주는 목요일 주간회의 날 가장 속상했어요':'이번 주는 평온한 날이 많았어요';
+  $('#twBrief').textContent=convoDone?'이번 주는 주간회의가 있던 목요일에 가장 속상했어요':'이번 주는 평온한 날이 많았어요';
   rhythm($('#twRhy'),wd,[[23.67,6.67,'#c9b0f9'],[0.17,7,'#c9b0f9'],[22.5,6.67,'#d1d6db']],2);
   $('#twTenTx').textContent='목요일에 가장 긴장했어요';tension($('#twChart'),wd,[20,16,14,0],3,3);
   if(convoDone){$('#twReco').innerHTML='목요일 회의가 끝난 저녁엔<br>한 정거장 먼저 내려 걸어볼까요?';$('#twRecoF').textContent='이번 주 감정과 긴장도를 보고 골랐어요';}
