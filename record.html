@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>BODA 시나리오 · 기록 부담 덜기</title>
-<meta name="claude:search" content="A clickable phone prototype of the BODA scenario about easing the burden of daily emotion logging: opening BODA after six days without guilt, venting by voice after a meeting, BODA recalling the same person from an earlier meeting, a sad blue stone, and a trend view showing the bigger flow across the month.">
+<meta name="claude:search" content="A clickable phone prototype of the BODA scenario about easing the burden of daily emotion logging: opening BODA on the way home and simply talking instead of writing a diary, venting by voice after a meeting, BODA recalling the same person from an earlier meeting, a sad blue stone, and a trend view showing the bigger flow across the month.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -532,7 +532,7 @@ div.mr:active{background:none}
 <!-- 8. 홈 -->
 <section class="scr" id="home" data-sb="b" style="background:linear-gradient(#222327 14.038%,#18181c)">
   <img class="a" src="assets/home-bg.svg" style="left:-260px;top:-150px;width:880px;height:1000px">
-  <p class="a b lh nw" style="left:20px;top:112px;font-size:22px;color:#fff"><span id="homeName">고은</span>님<br><span id="homeLine">6일 만이네요, 반가워요</span></p>
+  <p class="a b lh nw" style="left:20px;top:112px;font-size:22px;color:#fff"><span id="homeName">고은</span>님<br><span id="homeLine">오늘 하루, 어땠어요?</span></p>
   <canvas class="a jelly" id="homeJelly" style="left:0;top:180px;width:360px;height:460px;filter:drop-shadow(0 40px 80px rgba(0,0,0,.3))"></canvas>
   <div class="a" style="left:16px;top:60px;width:328px;display:flex;align-items:center;justify-content:space-between">
     <img src="assets/logo.svg" style="width:67.284px;height:18px">
@@ -774,7 +774,7 @@ div.mr:active{background:none}
       <button class="a mpill" style="left:140px;top:306px">프로필 편집</button>
       <div class="mcard" style="top:362px;height:116px">
         <img src="assets/my-stamp.svg" style="position:absolute;left:69px;top:19px;width:24px;height:24px">
-        <p class="mst" style="left:29px;top:51px">이번 달 대화</p><p class="msv" style="left:29px;top:71px">5일</p>
+        <p class="mst" style="left:29px;top:51px">이번 달 대화</p><p class="msv" style="left:29px;top:71px">15일</p>
         <i style="position:absolute;left:163px;top:33px;width:1px;height:48px;background:rgba(255,255,255,.08)"></i>
         <button id="myCol" style="position:absolute;left:164px;top:0;width:164px;height:116px">
           <span style="position:absolute;left:70px;top:19px;width:24px;height:24px;filter:drop-shadow(0 15px 30px rgba(24,24,28,.5))"><img src="assets/my-col.png" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/my-col.png" style="position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.4"></span>
@@ -850,7 +850,7 @@ div.mr:active{background:none}
   <p class="k">Scenario · 기록 부담</p>
   <h1>매일매일 꾸준히 기록하는 것의<br>부담을 덜어준다</h1>
   <ol id="stSteps">
-    <li><span class="n">1</span><div><b>6일 만에 켠 BODA</b><small>기록이 비어 있던 날을 탓하지 않고 그냥 반겨요</small></div></li>
+    <li><span class="n">1</span><div><b>퇴근길에 켠 BODA</b><small>빈칸을 채우는 일기 대신, 말하고 싶을 때 짧게 말을 걸어요</small></div></li>
     <li><span class="n">2</span><div><b>말로 털어놓기</b><small>회의에서 속상했던 일을 정리 없이 떠오르는 대로 말해요</small></div></li>
     <li><span class="n">3</span><div><b>“저번 회의에 그 사람?”</b><small>지난 이야기를 기억해 먼저 알아보고 대화를 이어가요</small></div></li>
     <li><span class="n">4</span><div><b>오늘의 스톤</b><small>적지 않아도 오늘 이야기가 속상 스톤으로 남아요</small></div></li>
@@ -1127,7 +1127,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const NOTI=[
   {g:'today',f:'log',ic:'assets/n-stone.png',ti:'스톤 생성',tm:'오후 7:24',bd:'오늘 이야기로 새 스톤이 생겼어요',stone:1},
   {g:'week',f:'log',ic:'assets/n-trend.svg',ti:'감정 트렌드',tm:'월요일',bd:'{name}님의 지난주 감정과 이번 주 추천을 준비했어요'},
-  {g:'week',f:'talk',ic:'assets/n-sleep.svg',ti:'수면 알림',tm:'12월 10일',bd:'긴 하루였어요. 오늘은 푹 자요'}
+  {g:'week',f:'talk',ic:'assets/n-sleep.svg',ti:'수면 알림',tm:'어제',bd:'오늘도 수고했어요. 푹 자요'}
 ];
 const PREF={talk1:'알림음',talk2:'알림음',talk3:'조용히',log1:'조용히',log2:'끄기',log3:'알림음',ad:false,adNight:false,lock:true,cal:true};
 let filter='all';
@@ -1246,7 +1246,7 @@ const HIST=[ // 음성으로 나눈 대화 기록
 const SCRIPT=[
   {u:'지하철이라 글로 할게. 응 맞아, 그 사람. 그걸 기억하네',b:['그럼요. 2주 전 목요일에도, 지난주에도 회의 끝나고 속상해했어요','오늘은 어떤 말이 제일 마음에 남았어요?'],h:ANX,t:'오후 7:18'},
   {u:'"그건 좀 아닌 것 같은데요" 이 한마디. 끝까지 듣지도 않고',b:['준비한 걸 끝까지 말하지 못하면 더 속상하죠','고은님이 이상한 게 아니에요'],h:ANX,t:'오후 7:19'},
-  {u:'근데 나 매일 기록도 못 해서 요즘 내가 어떤지도 잘 모르겠어',b:['매일 적지 않아도 괜찮아요','이렇게 들려준 이야기들로 흐름은 이어지고 있어요'],h:ANX*.85,t:'오후 7:20'},
+  {u:'근데 나 일기 같은 건 제대로 써본 적이 없어서 요즘 내가 어떤지 잘 모르겠어',b:['따로 적지 않아도 괜찮아요','매일 짧게 들려준 이야기들로 흐름이 보여요'],h:ANX*.85,t:'오후 7:20'},
   {u:'진짜? 그럼 나 요즘 어땠는데?',b:['목요일 주간회의가 있는 날마다 마음이 가라앉았어요','대신 일요일에 걷고 온 다음엔 금방 가벼워졌고요'],h:ANX*.75,t:'오후 7:21'},
   {u:'아 그러네… 몰랐다. 좀 정리되는 느낌이야',b:['다행이에요. 오늘 이야기도 흐름에 이어 둘게요','오늘은 여기까지 정리할까요?'],h:ANX*.65,t:'오후 7:22',end:1}
 ];
@@ -1260,11 +1260,11 @@ function row(g,text,t,anim){
   const r=document.createElement('div');r.className='cv-r';r.innerHTML=`<div class="cv-b${anim?' cv-in':''}"></div>${t?`<span class="cv-t">${t}</span>`:''}`;
   $('.cv-b',r).textContent=text; col.appendChild(r); return r;
 }
-const EARLIER=[ // 지난 대화: 매일은 아니고 생각날 때만 (12.10 목요일 이후 6일 동안 대화 없음)
-  {when:'12월 10일 오후 7:40 대화로 나눈 대화',msgs:[
-    {b:['오늘 하루는 어땠어요?'],h:0,t:'오후 7:40'},
-    {u:['오늘도 회의 길었다… 그냥 피곤해'],t:'오후 7:41'},
-    {b:['긴 회의 버티느라 애썼어요','오늘은 푹 쉬어요'],h:ANX*.6,t:'오후 7:41'}]}
+const EARLIER=[ // 어제 대화: 적는 대신 짧게 한두 마디씩 (매일 쓰는 일기가 아님)
+  {when:'어제 오후 11:20 대화로 나눈 대화',msgs:[
+    {b:['오늘 하루는 어땠어요?'],h:0,t:'오후 11:20'},
+    {u:['그냥 평범했어. 피곤해서 일찍 잘래'],t:'오후 11:20'},
+    {b:['푹 자요','내일 주간회의 있죠? 끝나고 얘기해요'],h:0,t:'오후 11:21'}]}
 ];
 function renderMsgs(list){for(const m of list){ if(m.b){const g=group('b',m.h);m.b.forEach((x,i)=>row(g,x,i===m.b.length-1?m.t:'',0));} else {const g=group('u');row(g,m.u[0],m.t,0);} }}
 function renderHist(){
@@ -1364,7 +1364,7 @@ $('#capOk').onclick=()=>{
 };
 function resetConvo(){chatRun++;vRun++;chatStarted=false;vDone=false;step=0;setPending(null);typing=false;L.innerHTML='';setEmo(0);voiceJ.setHue(0,true);
   const tx=$('#compTx');tx.className='ph';tx.textContent='메시지 입력';$('#sendBtn').disabled=true;$('#toText').classList.remove('hint');$('#vState').textContent='듣는 중';$('#vCap').textContent='';}
-RESETS.push(()=>{resetConvo();convoDone=false;trendOK=false;homeJ.setHue(0,true);$('#homeLine').textContent='6일 만이네요, 반가워요';});
+RESETS.push(()=>{resetConvo();convoDone=false;trendOK=false;homeJ.setHue(0,true);$('#homeLine').textContent='오늘 하루, 어땠어요?';});
 
 /* ===== 트렌드 (일간): 목요일 주간회의 뒤 속상한 대화를 끝낸 날 ===== */
 let trendOK=false;
@@ -1380,7 +1380,7 @@ const TR={
   after:{mal:BLUE,
     emo:'속상',desc:'회의에서 말이 끊겼지만 털어놓고 조금 가벼워졌어요',
     grad:'linear-gradient(90deg,#4e5563 0%,#4e5563 62%,#5b8def 74%,#5b8def 100%)',
-    knobs:[[214,'19:14',1]],n:1,nd:'6일 만에 이야기했어요',
+    knobs:[[214,'19:14',1]],n:1,nd:'평소만큼 했어요',
     ten:'오후 2시 주간회의 때 가장 긴장했어요',pts:[[6,22],[9,18],[12,16],[13.5,8],[14.5,0],[16,9],[19.2,7],[19.6,14]],
     mk:[[19.3,'assets/malang-blue.png',28]],peak:14.5,
     reco:'속상한 날엔 일요일처럼<br>30분 걸어볼까요?',recoF:'지난 걷기 뒤 마음이 가벼워진 걸 보고 골랐어요'}
@@ -1414,7 +1414,7 @@ const STONE={calm:'<img src="assets/malang-thumb.png">',anx:'<img src="assets/ma
 const stn=k=>`<div class="stn${k==='none'?' none':''}">${STONE[k]}</div>`;
 const todayK=()=>convoDone?'sad':'none';
 // 12월 기록: 대화한 날만 스톤, 나머지는 빈 스톤
-const DEC={1:'calm',3:'sad',6:'exc',10:'sad'}; // 매일은 아니고 생각날 때만 대화: 목요일 주간회의 날마다 속상, 일요일 산책 날 기쁨
+const DEC={1:'calm',2:'calm',3:'sad',4:'calm',6:'exc',7:'calm',8:'calm',9:'calm',10:'sad',11:'calm',13:'exc',14:'calm',15:'calm',16:'calm'}; // 적지 않고 짧게 말한 날들: 목요일 주간회의 날마다 속상, 일요일 산책 날 기쁨
 function tension(el,labels,pts,peakI,sel){
   const W=296,X=i=>6+i*(W-12)/(labels.length-1);
   let d=`M${X(0)} ${pts[0]}`;
@@ -1437,8 +1437,8 @@ function rhythm(el,labels,bars,sel){
 function renderWeek(){
   const wd=['월','화','수','목','금','토','일'];
   $('#twHead').innerHTML=wd.map((d,i)=>`<span${i===3?' class="td"':''}>${d}</span>`).join('');
-  $('#twStones').innerHTML=['none','none','none',todayK(),'none','none','none'].map(stn).join('');
-  $('#twBrief').textContent=convoDone?'이번 주는 목요일 주간회의 날 가장 속상했어요':'이번 주는 아직 나눈 이야기가 없어요. 괜찮아요';
+  $('#twStones').innerHTML=['calm','calm','calm',todayK(),'none','none','none'].map(stn).join('');
+  $('#twBrief').textContent=convoDone?'이번 주는 목요일 주간회의 날 가장 속상했어요':'이번 주는 평온한 날이 많았어요';
   rhythm($('#twRhy'),wd,[[23.67,6.67,'#c9b0f9'],[0.17,7,'#c9b0f9'],[22.5,6.67,'#d1d6db']],2);
   $('#twTenTx').textContent='목요일에 가장 긴장했어요';tension($('#twChart'),wd,[20,16,14,0],3,3);
   if(convoDone){$('#twReco').innerHTML='목요일 회의가 끝난 저녁엔<br>한 정거장 먼저 내려 걸어볼까요?';$('#twRecoF').textContent='이번 주 감정과 긴장도를 보고 골랐어요';}
@@ -1455,8 +1455,8 @@ function renderMonth(){
       `<div class="dc">${stn(d===17?todayK():(DEC[d]||'none'))}<span${d===17?' class="td"':''}>${d}</span></div>`).join('')+'</div>';
   }
   $('#tmCal').innerHTML=h;
-  $('#tmBrief').textContent=convoDone?'목요일 주간회의가 있는 날마다 마음이 가라앉았어요':'12월엔 생각날 때마다 4번 이야기했어요';
-  $('#tmBriefF').textContent=convoDone?'3주 연속 목요일에 속상 스톤, 일요일 산책 뒤엔 가벼워졌어요':'매일 적지 않아도 흐름은 이어지고 있어요';
+  $('#tmBrief').textContent=convoDone?'목요일 주간회의가 있는 날마다 마음이 가라앉았어요':'12월은 평온한 날이 가장 많았어요';
+  $('#tmBriefF').textContent=convoDone?'3주 연속 목요일에 속상 스톤, 일요일 산책 뒤엔 가벼워졌어요':'한 줄도 적지 않았지만, 짧게 나눈 이야기로 흐름이 쌓였어요';
   rhythm($('#tmRhy'),['1주','2주','3주','4주','5주'],[[23.5,6.83,'#c9b0f9'],[23.83,7,'#c9b0f9'],[23.33,6.9,'#d1d6db']],2);
   $('#tmTenTx').textContent='매주 목요일 오후에 가장 긴장했어요';tension($('#tmChart'),['1주','2주','3주','4주','5주'],[4,6,0],2,2);
   if(convoDone){$('#tmReco').innerHTML='목요일 저녁은 비워 두고<br>30분 걸어볼까요?';$('#tmRecoF').textContent='이번 달 감정 흐름을 보고 골랐어요';}
