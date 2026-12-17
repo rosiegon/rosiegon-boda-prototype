@@ -22,7 +22,7 @@ vec3 hueRot(vec3 c, float a){ float s=sin(a), k=cos(a); return vec3(
   dot(c,vec3(.213+k*.787-s*.213,.715-k*.715-s*.715,.072-k*.072+s*.928)),
   dot(c,vec3(.213-k*.213+s*.143,.715+k*.285+s*.140,.072-k*.072-s*.283)),
   dot(c,vec3(.213-k*.213-s*.787,.715-k*.715+s*.715,.072+k*.928+s*.072))); }
-vec4 tex(sampler2D s, vec2 uv){ if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) return vec4(0.); return texture2D(s,uv); }
+vec4 tex(sampler2D s, vec2 uv){ vec4 t=texture2D(s,uv); vec2 m=step(vec2(.02),uv)*step(uv,vec2(.98)); return t*(m.x*m.y); } // sample first, mask after: a branch before texture2D breaks mipmap derivatives on GPUs and draws thin lines
 void main(){
   vec4 c;
   if(uEyePass<.5){ c=tex(uBody,vUv); }
@@ -65,10 +65,11 @@ void main(){
       this.bind();
     }
     geo(o) { this.B = o.B ?? .922; this.CX = o.CX ?? .508; this.H = o.H ?? .78; } // base line, center x, height (uv, from asset bbox)
+    // 2의 거듭제곱 텍스처(1024 토끼 렌더)는 밉맵을 만들어 작게 그려도 거칠지 않게
     async load(o) {
       const gl = this.gl, [b, e] = await Promise.all([img(o.body), img(o.eyes)]);
       const hc = document.createElement('canvas'); hc.width = hc.height = 100; const hg = hc.getContext('2d'); hg.drawImage(b, 0, 0, 100, 100); this.alpha = hg.getImageData(0, 0, 100, 100).data;
-      const mk = (im, unit) => { const t = this.tex[unit] || (this.tex[unit] = gl.createTexture()); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
+      const mk = (im, unit) => { const t = this.tex[unit] || (this.tex[unit] = gl.createTexture()); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); const pot = x => x > 0 && (x & (x - 1)) === 0, mip = pot(im.width) && pot(im.height); if (mip) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
       mk(b, 0); mk(e, 1); mk(squintCanvas(o.eyePts), 2);
       gl.uniform1f(this.u.uBlend, o.blend); gl.uniform2f(this.u.uEyeC, o.eyeC[0], o.eyeC[1]);
     }
@@ -101,6 +102,7 @@ void main(){
       this.cv.width = Math.round(this.cv.offsetWidth * d); this.cv.height = Math.round(this.cv.offsetHeight * d);
     }
     setSoft(s) { this.soft = s; }
+    play(m) { this.anim = m ? { m, t0: this.t } : null; } // 레퍼런스 모션 재생 (Jelly.MOTION[i])
     setHue(deg, now) { this.hueT = deg; if (now) this.hue = deg; }
     kick(a) { // 찰랑: 위쪽이 더 크게 출렁이도록 속도를 준다
       const { B, CX, H } = this;
@@ -208,7 +210,19 @@ void main(){
       if (this.cv.offsetWidth && Math.abs(this.cv.width - this.cv.offsetWidth * Math.min(3, (devicePixelRatio || 1) * Math.max(1, this.cv.getBoundingClientRect().width / this.cv.offsetWidth))) > 2) this.resize();
       const steps = 3; for (let i = 0; i < steps; i++) this.step(Math.min(dt, 1 / 30) / steps);
       const gl = this.gl, o = this.o; gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.pb); gl.bufferData(gl.ARRAY_BUFFER, this.p, gl.DYNAMIC_DRAW);
+      let PP = this.p, A = this.anim;
+      if (A) { // 레퍼런스 모션: 바닥 기준으로 높이·너비를 바꾸고 살짝 떠오른다
+        const m = A.m, f = (this.t - A.t0) / .04, n = m.h.length - 1;
+        if (f >= n) this.anim = null;
+        else {
+          const i = Math.floor(f), a = f - i, at = x => x[i] + (x[Math.min(n, i + 1)] - x[i]) * a, e = Math.max(0, (f - (n - 6)) / 6);
+          const h = at(m.h) + (1 - at(m.h)) * e, w = at(m.w) + (1 - at(m.w)) * e, l = at(m.l) * (1 - e), { B, CX, H } = this;
+          const q = this.q || (this.q = new Float32Array(this.p.length));
+          for (let k = 0; k < q.length; k += 2) { q[k] = CX + (PP[k] - CX) * w; q[k + 1] = B - (B - PP[k + 1]) * h - l * H; }
+          PP = q;
+        }
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.pb); gl.bufferData(gl.ARRAY_BUFFER, PP, gl.DYNAMIC_DRAW);
       const aPos = gl.getAttribLocation(this.pr, 'aPos'); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(this.u.uScale, o.S / o.W * 2, o.S / o.Hh * 2); gl.uniform2f(this.u.uOff, ((o.cx ?? .5) - .5) * 2, (o.cy - .5) * 2);
       this.hue = (this.hue || 0) + ((this.hueT || 0) - (this.hue || 0)) * Math.min(1, dt * 1.1); gl.uniform1f(this.u.uHue, this.hue * Math.PI / 180);
@@ -218,5 +232,7 @@ void main(){
       gl.uniform1f(this.u.uEyePass, 1); gl.drawElements(gl.TRIANGLES, this.ni, gl.UNSIGNED_SHORT, 0);
     }
   }
+  // 점성도별 모션 (팀원 레퍼런스 GIF 3종, 40ms 프레임마다 높이·너비·떠오름 비율. 마지막 자세 = 1)
+  Jelly.MOTION=[{h:[1,0.827,0.801,0.777,0.76,0.765,0.794,0.83,0.872,0.92,0.956,0.984,1.018,1.055,1.08,1.092,1.1,1.099,1.089,1.074,1.055,1.032,1.004,0.972,0.948,0.931,0.921,0.917,0.916,0.917,0.924,0.933,0.948,0.968,0.984,0.995,1.006,1.016,1.024,1.027,1.027,1.027,1.021,1.012,1.004,0.997,0.991],w:[1,1.076,1.098,1.101,1.082,1.063,1.061,1.058,1.026,0.995,0.993,1.003,1.004,1.003,1.0,0.995,0.997,1.001,1.0,0.999,0.998,0.998,1.0,1.001,1.003,1.005,1.005,1.005,1.008,1.008,1.003,1.001,1.001,1.001,0.999,0.999,0.999,0.999,0.999,1.0,1.001,1.0,0.999,1.0,1.001,1.0,0.999],l:[0,0.0,0.004,0.017,0.029,0.024,0.008,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{h:[1,0.76,0.765,0.81,0.857,0.86,0.843,0.852,0.892,0.936,0.968,0.996,1.011,1.01,1.011,1.022,1.032,1.027,1.011,0.997,0.988,0.981,0.98,0.985,0.986,0.982,0.98,0.983,0.991,1.0,1.006,1.007,1.003,0.997,0.994,0.994,0.992,0.989,0.988,0.992,0.996,0.997,0.998,1.0,1.001,1.0,0.998],w:[1,1.15,1.132,1.097,1.076,1.078,1.077,1.053,1.013,0.997,1.011,1.019,1.003,0.985,0.983,0.985,0.983,0.987,0.995,0.997,0.999,1.006,1.011,1.013,1.013,1.01,1.008,1.005,1.0,0.997,0.995,0.992,0.994,0.999,1.002,1.005,1.008,1.008,1.007,1.005,1.003,1.001,0.999,0.999,1.0,1.001,1.001],l:[0,0.0,0.0,0.006,0.026,0.053,0.065,0.057,0.032,0.008,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{h:[1,0.951,0.88,0.814,0.802,0.829,0.879,0.918,0.905,0.876,0.867,0.871,0.883,0.897,0.905,0.92,0.941,0.946,0.94,0.936,0.938,0.948,0.964,0.99,1.013,1.024,1.034,1.047,1.056,1.058,1.061,1.067,1.072,1.076,1.081,1.085,1.078,1.064,1.049,1.025,1.006,0.997,0.992,0.996,1.005,1.011],w:[1,1.114,1.117,1.117,1.114,1.096,1.066,1.049,1.055,1.067,1.068,1.059,1.052,1.054,1.056,1.054,1.045,1.031,1.023,1.022,1.024,1.026,1.02,1.01,1.001,0.995,0.992,0.991,0.989,0.989,0.989,0.991,0.99,0.987,0.986,0.987,0.992,0.997,1.001,1.006,1.007,1.007,1.006,1.003,0.997,0.993],l:[0,0.0,0.0,0.0,0.0,0.0,0.0,0.005,0.016,0.023,0.018,0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}]; // 0 낮음 · 1 보통 · 2 높음
   window.Jelly = Jelly;
 })();
