@@ -818,9 +818,9 @@ div.mr:active{background:none}
     <div style="position:relative;width:360px;height:740px">
       <div class="a" id="mmHero" style="left:110px;top:10px;width:140px;height:140px"></div>
       <p class="a b" id="mmName" style="left:0;top:172px;width:360px;text-align:center;font-size:22px;line-height:1.5;color:#f2f2f2">보다</p>
-      <p class="a" style="left:0;top:209px;width:360px;text-align:center;font-size:14px;line-height:1.5;font-weight:400;color:#d9d9e1">12월 7일에 처음 만났어요</p>
+      <p class="a" style="left:0;top:209px;width:360px;text-align:center;font-size:14px;line-height:1.5;font-weight:400;color:#d9d9e1">12월 1일에 처음 만났어요</p>
       <p class="mh" style="top:248px;left:20px">정보</p>
-      <div class="mcard" style="top:277px;height:112px"><button class="mr" style="top:0px;height:56px"><img src="assets/my-name.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">이름</span><span class="mv" style="color:#8e94a1"><span id="mmSpec">기본 말랑이</span></span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button><i class="md" style="top:54px;left:27px;width:274px"></i><div class="mr" style="top:56px;height:56px"><img src="assets/my-met.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">만난 날</span><span class="mv" style="right:20px">12월 7일</span></div></div>
+      <div class="mcard" style="top:277px;height:112px"><button class="mr" style="top:0px;height:56px"><img src="assets/my-name.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">이름</span><span class="mv" style="color:#8e94a1"><span id="mmSpec">기본 말랑이</span></span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button><i class="md" style="top:54px;left:27px;width:274px"></i><div class="mr" style="top:56px;height:56px"><img src="assets/my-met.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">만난 날</span><span class="mv" style="right:20px">12월 1일</span></div></div>
       <p class="a" style="left:20px;top:396px;width:320px;font-size:14px;line-height:1.5;font-weight:400;color:#8e94a1">바꾼 이름은 홈과 대화하기 화면에도 보여요</p>
       <button class="mcard mr2" data-go="settings" style="top:433px;height:68px;text-align:left">
         <div id="mmSetImg" style="position:absolute;left:16px;top:13px;width:40px;height:40px"></div>
@@ -1258,7 +1258,9 @@ function group(who,h){const g=document.createElement('div');g.className='cv-g '+
 function row(g,text,t,anim){
   const col=$('.cv-col',g); $$('.cv-t',col).forEach(x=>x.remove());
   const r=document.createElement('div');r.className='cv-r';r.innerHTML=`<div class="cv-b${anim?' cv-in':''}"></div>${t?`<span class="cv-t">${t}</span>`:''}`;
-  $('.cv-b',r).textContent=text; col.appendChild(r); return r;
+  $('.cv-b',r).textContent=text; col.appendChild(r);
+  {const m=anim&&t&&/오후 (\d+):(\d+)/.exec(t); if(m)$('#clock').textContent=(+m[1]+12)+':'+m[2];} // 상태바 시계가 대화 시간을 따라감
+  return r;
 }
 const EARLIER=[ // 어제 대화: 적는 대신 짧게 한두 마디씩 (매일 쓰는 일기가 아님)
   {when:'어제 오후 11:20 대화로 나눈 대화',msgs:[
@@ -1332,7 +1334,7 @@ function capMal(){
   capJ.setShape({...CH[homeCh],cy:.5});
 }
 HOOK.capsule=()=>{
-  capMal();
+  capMal(); $('#clock').textContent='19:24';
   const S=$('#capsule'), box=$('#capBox'), cap=$('#capImg'), mal=$('#capJelly'), gl=$('#capGlow'), fl=$('#capFlash'), ring=$('#capRing'), burst=$('#capBurst');
   const halo=$$('#capsule img[src*="halo"]');
   const tx=$$('#capsule .capTx'); tx.forEach(e=>e.style.transition='none'); S.classList.remove('show'); void S.offsetWidth; tx.forEach((e,i)=>{e.style.transition='';e.style.transitionDelay=(i*90)+'ms';}); mal.style.opacity=0; gl.style.opacity=0; cap.style.opacity=1; burst.innerHTML='';
@@ -1384,7 +1386,7 @@ $('#capOk').onclick=()=>{
 };
 function resetConvo(){chatRun++;vRun++;chatStarted=false;vDone=false;step=0;setPending(null);typing=false;L.innerHTML='';setEmo(0);voiceJ.setHue(0,true);
   const tx=$('#compTx');tx.className='ph';tx.textContent='메시지 입력';$('#sendBtn').disabled=true;$('#toText').classList.remove('hint');$('#vState').textContent='듣는 중';$('#vCap').textContent='';}
-RESETS.push(()=>{resetConvo();convoDone=false;trendOK=false;homeJ.setHue(0,true);$('#homeLine').textContent='오늘 하루, 어땠어요?';});
+RESETS.push(()=>{$('#clock').textContent='19:14';resetConvo();convoDone=false;trendOK=false;homeJ.setHue(0,true);$('#homeLine').textContent='오늘 하루, 어땠어요?';});
 
 /* ===== 트렌드 (일간): 목요일 주간회의 뒤 속상한 대화를 끝낸 날 ===== */
 let trendOK=false;
