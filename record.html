@@ -988,7 +988,14 @@ function syncAll(){$('#allOn span').textContent=tgs.every(t=>t.classList.contain
 tgs.forEach(t=>t.onclick=()=>{t.classList.toggle('on');syncAll();});
 $('#allOn').onclick=()=>{const all=tgs.every(t=>t.classList.contains('on'));tgs.forEach(t=>t.classList.toggle('on',!all));syncAll();};
 $$('[data-sheet]').forEach(b=>b.onclick=()=>{
-  if(busy)return; back(); setTimeout(()=>go('calendar',{root:false}),DUR+60);
+  // 시트를 내리면 바로 캘린더 연결이 보이도록, 시트 아래 화면을 캘린더로 바꿔 둔 뒤 시트만 내린다
+  // (건강 기록 연결 화면이 한 번 더 깜빡이지 않게)
+  if(busy)return;
+  const sh=stack.pop(), under=scr(stack.at(-1)), cal=scr('calendar'), sheet=scr(sh);
+  cal.classList.add('on');place(cal,0,0,0);dim(cal,.4,0);cal.style.zIndex=stack.length+1;
+  under.classList.remove('on');
+  stack.push('calendar',sh); sheet.style.zIndex=stack.length+1;
+  back();
 });
 
 /* 4 calendar + iOS alert */
