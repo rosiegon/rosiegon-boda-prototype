@@ -689,7 +689,7 @@ div.mr:active{background:none}
   <img class="a spk s2" src="assets/spark-b.svg" style="left:70px;top:178px;width:10px;height:10px;opacity:.6">
   <img class="a" src="assets/spark-c.svg" style="left:276px;top:300px;width:10px;height:10px">
   <img class="a spk s3" src="assets/spark-d.svg" style="left:92px;top:318px;width:14px;height:14px">
-  <div class="a capTx" style="left:0;top:367px;width:360px;display:flex;justify-content:center"><div class="emo"><i style="width:8px;height:8px;border-radius:50%;background:#f5c443;flex:none"></i><span class="sb lh">불안</span></div></div>
+  <div class="a capTx" style="left:0;top:367px;width:360px;display:flex;justify-content:center"><div class="emo"><i style="width:8px;height:8px;border-radius:50%;background:#FE9800;flex:none"></i><span class="sb lh">불안</span></div></div>
   <p class="a b lh capTx" style="left:16px;top:404px;width:328px;text-align:center;font-size:22px;color:#f2f2f2">오늘의 스톤이 생겼어요</p>
   <p class="a lh capTx" id="capDesc" style="left:16px;top:443px;width:328px;text-align:center;font-size:16px;font-weight:400;color:rgba(242,242,242,.8)">회의에서 당황한 순간이 있었지만<br>끝까지 해낸 마음을 담았어요</p>
   <div class="a capTx sumCard" style="left:16px;top:511px;width:328px">
@@ -1216,7 +1216,8 @@ function renderPick(){
    (회의 시나리오) 말랑이 색: 평온(보라) → 회의 얘기부터 불안(노랑, hue +ANX°) 쪽으로 */
 const ANX=135;
 const voiceJ=new Jelly($('#voiceJelly'),{...CH.round,W:360,Hh:420,S:280,cx:.5,cy:.469,soft:SOFT[1]});
-const capJ=new Jelly($('#capJelly'),{...CH.round,W:300,Hh:300,S:200,cx:.5,cy:.5,soft:SOFT[1]});capJ.setHue(ANX,true);
+const ANX_EYES='assets/malang-eyes-anx.png';
+const capJ=new Jelly($('#capJelly'),{...CH.round,eyes:ANX_EYES,W:300,Hh:300,S:200,cx:.5,cy:.5,soft:SOFT[1]});capJ.setHue(ANX,true);
 const JELLIES=[homeJ,setJ,voiceJ,capJ];
 let emoHue=0;
 /* 규칙(모든 프로토타입): 캡슐(오늘의 스톤)을 받기 전까지 말랑이 색은 대화 직전 색(보라)을 유지 */
@@ -1342,7 +1343,7 @@ function showChips(id){
 HOOK.capsule=()=>{
   /* 캡슐 안 말랑이: 지금 키우는 말랑이 모양 + 오늘의 감정 색 */
   {const im=$('#capInImg');if(homeCh==='round'){im.src='assets/malang-yellow.png';im.style.filter='';}else{im.src=`assets/ch-${homeCh}-th.png`;im.style.filter=`hue-rotate(${ANX}deg)`;}}
-  capJ.setShape({...CH[homeCh],cy:.5});
+  capJ.setShape({...CH[homeCh],...(homeCh==='round'?{eyes:ANX_EYES}:{}),cy:.5}); // 캡슐에서 나온 말랑이는 불안한 눈(안쪽 꼬리가 올라간 걱정 눈)
   const S=$('#capsule'), box=$('#capBox'), cap=$('#capImg'), mal=$('#capJelly'), gl=$('#capGlow'), fl=$('#capFlash'), ring=$('#capRing'), burst=$('#capBurst');
   const halo=$$('#capsule img[src*="halo"]');
   const tx=$$('#capsule .capTx'); tx.forEach(e=>e.style.transition='none'); S.classList.remove('show'); void S.offsetWidth; tx.forEach((e,i)=>{e.style.transition='';e.style.transitionDelay=(i*90)+'ms';}); mal.style.opacity=0; gl.style.opacity=0; cap.style.opacity=1; burst.innerHTML='';
@@ -1409,7 +1410,7 @@ const TR={
     reco:'긴장이 높았던 날엔<br>점심 먹고 10분 걸어볼까요?',recoF:'오늘 긴장도를 보고 골랐어요'},
   after:{mal:'<img src="assets/malang-yellow.png" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/malang-yellow.png" style="position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.5">',
     emo:'불안',desc:'회의에서 당황했지만 끝까지 해냈어요',
-    grad:'linear-gradient(90deg,#946dea 0%,#946dea 40%,#f5c443 55%,#f5c443 100%)',
+    grad:'linear-gradient(90deg,#946dea 0%,#946dea 40%,#FE9800 55%,#FE9800 100%)',
     knobs:[[14,'08:40',0],[196,'11:32',1]],n:2,nd:'평소보다 1번 더 했어요',
     ten:'오전 10시 회의 때 가장 긴장했어요',pts:[[6,22],[8,20],[9.5,14],[10.5,2],[11,0],[11.53,10],[11.7,16]],
     mk:[[8.67,'assets/malang-thumb.png',24],[11.6,'assets/malang-yellow.png',28]],peak:11,
@@ -1430,7 +1431,7 @@ function renderTrend(){
   $('#trChart').innerHTML=`<i class="gl" style="top:43px"></i><i class="gl" style="top:60px"></i>
   <svg width="296" height="48" style="position:absolute;left:0;top:34px;overflow:visible"><defs><linearGradient id="trA" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#AD79F6" stop-opacity=".3"/><stop offset="1" stop-color="#AD79F6" stop-opacity="0"/></linearGradient><linearGradient id="trL" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#F240CB"/><stop offset="1" stop-color="#63E621"/></linearGradient></defs>
   <path d="${d} V48 H0 Z" fill="url(#trA)"/><path d="${d}" fill="none" stroke="url(#trL)" stroke-width="2.5" stroke-linecap="round"/></svg>
-  <svg width="12" height="12" style="position:absolute;left:${X(D.peak)-6}px;top:${34+at(D.peak)-6}px"><circle cx="6" cy="6" r="4.5" fill="white" stroke="${convoDone?'#F5C443':'#9B6BF2'}" stroke-width="3"/></svg>
+  <svg width="12" height="12" style="position:absolute;left:${X(D.peak)-6}px;top:${34+at(D.peak)-6}px"><circle cx="6" cy="6" r="4.5" fill="white" stroke="${convoDone?'#FE9800':'#9B6BF2'}" stroke-width="3"/></svg>
   <div class="ax"><span>6시</span><span>9시</span><span>12시</span><span>15시</span><span>18시</span><span>21시</span><span>24시</span></div>`+
   D.mk.map(([h,src,sz])=>`<img class="mk" src="${src}" style="left:${X(h)-sz/2}px;top:${34+at(h)-sz-6}px;width:${sz}px;height:${sz}px">`).join('');
 }
@@ -1454,7 +1455,7 @@ function tension(el,labels,pts,peakI,sel){
   el.innerHTML=`<i class="gl" style="top:43px"></i><i class="gl" style="top:60px"></i>
   <svg width="296" height="48" style="position:absolute;left:0;top:34px;overflow:visible"><defs><linearGradient id="${el.id}A" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#AD79F6" stop-opacity=".3"/><stop offset="1" stop-color="#AD79F6" stop-opacity="0"/></linearGradient><linearGradient id="${el.id}L" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#F240CB"/><stop offset="1" stop-color="#63E621"/></linearGradient></defs>
   <path d="${d} V48 H${X(0)} Z" fill="url(#${el.id}A)"/><path d="${d}" fill="none" stroke="url(#${el.id}L)" stroke-width="2.5" stroke-linecap="round"/></svg>
-  <svg width="12" height="12" style="position:absolute;left:${px-6}px;top:${34+py-6}px"><circle cx="6" cy="6" r="4.5" fill="white" stroke="${convoDone?'#F5C443':'#9B6BF2'}" stroke-width="3"/></svg>
+  <svg width="12" height="12" style="position:absolute;left:${px-6}px;top:${34+py-6}px"><circle cx="6" cy="6" r="4.5" fill="white" stroke="${convoDone?'#FE9800':'#9B6BF2'}" stroke-width="3"/></svg>
   <span class="pill" style="left:${px}px">높음</span>
   <div class="ax">${labels.map((l,i)=>`<span${i===sel?' class="sel"':''}>${l}</span>`).join('')}</div>`;
 }
