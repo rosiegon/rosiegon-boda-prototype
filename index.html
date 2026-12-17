@@ -72,6 +72,27 @@ button{font:inherit;border:0;padding:0;background:none;color:inherit;cursor:poin
 #ctl{position:fixed;left:16px;bottom:14px;display:flex;gap:8px;font:500 13px "Pretendard Variable",sans-serif;color:#8e94a1;align-items:center}
 #ctl button{padding:8px 12px;border-radius:10px;background:#1f1f23;color:#c9cdd6}
 #ctl.hide{display:none}
+/* 시나리오 패널 (폰 밖) — 모든 프로토타입 공통 (회의 스레드 기준) */
+#story{position:fixed;left:max(24px,calc(50% - 600px));top:24px;width:340px;font-family:"Pretendard Variable",sans-serif;color:#d9d9e1}
+#story.hide{display:none}
+#story .k{font-size:13px;font-weight:700;color:#9b6bf2}
+#story h1{margin:6px 0 4px;font-size:20px;font-weight:800;line-height:1.4;color:#f2f2f2;letter-spacing:-.3px}
+#story ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#story li{display:flex;gap:12px;padding:10px 12px;border-radius:14px;background:#17171b;border:1px solid transparent;transition:background .3s,border-color .3s}
+#story li .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#26262c;color:#8e94a1}
+#story li b{display:block;font-size:14px;font-weight:600;color:#d9d9e1}
+#story li small{display:block;font-size:12px;line-height:1.5;color:#6c7382;margin-top:2px}
+#story li.on{background:#221a33;border-color:rgba(141,67,243,.55)}
+#story li.on .n{background:#8d43f3;color:#fff}
+#story li.done .n{background:#3a2a5c;color:#cbb3ff}
+#story h2{margin:18px 0 8px;font-size:12px;font-weight:600;color:#6c7382}
+#story .prob{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#story .prob p{font-size:12px;line-height:1.5;color:#8e94a1;background:#17171b;border-radius:10px;padding:10px}
+#story .prob b{display:block;font-size:11px;color:#e05a5a;margin-bottom:2px}
+#story{max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:none}
+#story::-webkit-scrollbar{display:none}
+#story .nx{margin-top:14px;width:100%;height:44px;border-radius:12px;background:#8d43f3;color:#fff;font-size:14px;font-weight:600}
+#story .nx:disabled{opacity:.35;cursor:default}
 .malang .mt,.malang .mb{position:absolute;inset:0;transform-origin:50% 100%}
 .malang .mb{animation:breathe 2.8s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.025,.975)}}
@@ -773,6 +794,27 @@ div.mr:active{background:none}
 </div></div>
 
 </div></div>
+<aside id="story">
+  <p class="k">Original</p>
+  <h1>처음 만난 BODA에게<br>하루를 털어놓기까지</h1>
+  <h2>온보딩 · 인터랙션</h2>
+  <ol id="stSteps">
+    <li><span class="n">1</span><div><b>로그인</b><small>"Apple로 계속하기" 등 아무 버튼이나 눌러요</small></div></li>
+    <li><span class="n">2</span><div><b>건강 기록 연결</b><small>수면·HRV·심박수를 읽어요 · "계속" → 건강 접근 시트에서 "허용"</small></div></li>
+    <li><span class="n">3</span><div><b>캘린더 연결</b><small>일정 중엔 조용히, 끝난 뒤에 말을 걸어요 · "계속"</small></div></li>
+    <li><span class="n">4</span><div><b>BODA 소개</b><small>말랑이 색·수면·속마음·새 말랑이 4장 · 옆으로 넘기거나 "다음", "건너뛰기"</small></div></li>
+    <li><span class="n">5</span><div><b>이름 정하기</b><small>말랑이 이름과 내 이름을 말로 정해요 · "직접 입력할게요"도 가능 · "계속"</small></div></li>
+  </ol>
+  <h2>하루 대화 (23:02) · 인터랙션</h2>
+  <ol id="stSteps2" start="6">
+    <li><span class="n">6</span><div><b>홈</b><small>말랑이를 누르거나 끌면 말랑하게 움직여요 · 탭바의 "대화하기"</small></div></li>
+    <li><span class="n">7</span><div><b>대화하기 · 말로 털어놓기</b><small>저녁 약속이 다툼으로 끝난 이야기를 말해요 · "텍스트로 이야기하기"를 눌러 채팅으로</small></div></li>
+    <li><span class="n">8</span><div><b>오늘의 대화</b><small>입력창을 눌러 답장, 보내기 · "정리하기"</small></div></li>
+    <li><span class="n">9</span><div><b>오늘의 스톤</b><small>캡슐이 숨 쉬듯 말랑이다 꾹 눌려 튀어 오르며 사라지고, 빨간 말랑이(분노)가 솟았다 착지해요 · "확인"</small></div></li>
+    <li><span class="n">10</span><div><b>홈 → 트렌드</b><small>탭바에서 트렌드 · 일간/주간/월간 전환 · 주간·월간의 오늘 칸은 하루가 끝나야 채워져요</small></div></li>
+    <li><span class="n">11</span><div><b>마이페이지 · 말랑이 설정</b><small>말랑이 7종 중 골라 바꾸고 말랑함을 조절해요 · "저장"</small></div></li>
+  </ol>
+</aside>
 <div id="ctl"><button id="ctlBack">← 뒤로</button><button id="ctlReset">처음부터</button><span id="ctlName"></span></div>
 
 <script src="jelly.js"></script>
@@ -796,7 +838,7 @@ let scale=1;
 function fit(){
   const w=innerWidth,h=innerHeight,mobile=w<=500;
   phone.classList.toggle('bleed',mobile);
-  $('#ctl').classList.toggle('hide',mobile);
+  $('#ctl').classList.toggle('hide',mobile);$('#story').classList.toggle('hide',w<1080);
   scale=mobile?Math.min(w/360,h/780):Math.min((h-60)/780,(w-60)/360,1.2);
   phone.style.transform=`scale(${scale})`;
 }
@@ -809,7 +851,15 @@ const shade=el=>$('.shade',el);
 function place(el,x,y,t){el.style.transition=t?`transform ${DUR}ms ${EASE}`:'none';el.style.transform=`translate(${x}%,${y}%)`;}
 function dim(el,o,t){const s=shade(el);s.style.transition=t?`opacity ${DUR}ms ${EASE}`:'none';s.style.opacity=o;}
 function done(fn){setTimeout(()=>{busy=false;fn&&fn()},DUR)}
-function enter(id,fresh){const f=HOOK[id];fresh&&f&&f();$('#ctlName').textContent=LABEL[id]||'';const [x,y]=SB[scr(id).dataset.sb];const c=$('#clock');c.style.left=x+'px';c.style.top=y+'px';}
+/* 패널: 지금 화면에 맞는 단계를 강조 */
+const STEP_OF={login:0,healthIntro:1,healthSheet:1,calendar:2,intro:3,botName:4,userName:4,home:5,voice:6,chat:7,capsule:8,trend:9,my:10,myMal:10,settings:10,collection:10,noti:10,notiSet:10,notiPick:10};
+let convoSeen=false;
+function storySync(id){
+  let k=STEP_OF[id]??0; if(id==='home'&&convoSeen)k=9; if(id==='capsule')convoSeen=true; if(id==='login')convoSeen=false;
+  $$('#story li').forEach((li,i)=>{li.classList.toggle('on',i===k);li.classList.toggle('done',i<k);});
+  const on=$('#story li.on'); on&&on.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function enter(id,fresh){const f=HOOK[id];fresh&&f&&f();storySync(id);$('#ctlName').textContent=LABEL[id]||'';const [x,y]=SB[scr(id).dataset.sb];const c=$('#clock');c.style.left=x+'px';c.style.top=y+'px';}
 function go(id,{type='push',root=false}={}){
   $("#toast")&&$("#toast").classList.remove("on");
   if(busy)return; busy=true;

@@ -102,11 +102,11 @@ button.nb:active{transform:scale(.97)}
 #phone.buzz{animation:buzz .45s linear}
 @keyframes buzz{0%,100%{translate:0 0}15%{translate:-2px 0}30%{translate:2px 0}45%{translate:-2px 0}60%{translate:2px 0}75%{translate:-1px 0}}
 #sbar.lockbar #clock{opacity:0}
-/* 시나리오 패널 (폰 밖) */
-#story{position:fixed;left:40px;top:50%;transform:translateY(-50%);width:300px;font-family:"Pretendard Variable",sans-serif;color:#d9d9e1}
+/* 시나리오 패널 (폰 밖) — 모든 프로토타입 공통 (회의 스레드 기준) */
+#story{position:fixed;left:max(24px,calc(50% - 600px));top:24px;width:340px;font-family:"Pretendard Variable",sans-serif;color:#d9d9e1}
 #story.hide{display:none}
 #story .k{font-size:13px;font-weight:700;color:#9b6bf2}
-#story h1{margin:6px 0 18px;font-size:20px;font-weight:800;line-height:1.4;color:#f2f2f2;letter-spacing:-.3px}
+#story h1{margin:6px 0 4px;font-size:20px;font-weight:800;line-height:1.4;color:#f2f2f2;letter-spacing:-.3px}
 #story ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 #story li{display:flex;gap:12px;padding:10px 12px;border-radius:14px;background:#17171b;border:1px solid transparent;transition:background .3s,border-color .3s}
 #story li .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#26262c;color:#8e94a1}
@@ -115,6 +115,12 @@ button.nb:active{transform:scale(.97)}
 #story li.on{background:#221a33;border-color:rgba(141,67,243,.55)}
 #story li.on .n{background:#8d43f3;color:#fff}
 #story li.done .n{background:#3a2a5c;color:#cbb3ff}
+#story h2{margin:18px 0 8px;font-size:12px;font-weight:600;color:#6c7382}
+#story .prob{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#story .prob p{font-size:12px;line-height:1.5;color:#8e94a1;background:#17171b;border-radius:10px;padding:10px}
+#story .prob b{display:block;font-size:11px;color:#e05a5a;margin-bottom:2px}
+#story{max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:none}
+#story::-webkit-scrollbar{display:none}
 #story .nx{margin-top:14px;width:100%;height:44px;border-radius:12px;background:#8d43f3;color:#fff;font-size:14px;font-weight:600}
 #story .nx:disabled{opacity:.35;cursor:default}
 
@@ -847,14 +853,22 @@ div.mr:active{background:none}
 
 </div></div>
 <aside id="story">
-  <p class="k">Scenario · 기록 부담</p>
+  <p class="k">Scenario 2</p>
   <h1>매일매일 꾸준히 기록하는 것의<br>부담을 덜어준다</h1>
+  <h2>기존 감정 기록 앱 (컷 1–4)</h2>
+  <div class="prob">
+    <p><b>컷 1</b>감정을 알고 다스리려고 기록 앱을 깔아 씀</p>
+    <p><b>컷 2</b>꾸준히 기록하지 못하는 날이 생김</p>
+    <p><b>컷 3</b>그래도 빠짐없이 적으려고 애씀</p>
+    <p><b>컷 4</b>결국 자주 못 쓰고, 그런 나에게 실망함</p>
+  </div>
+  <h2>BODA (컷 5–8) · 인터랙션</h2>
   <ol id="stSteps">
-    <li><span class="n">1</span><div><b>퇴근길에 켠 BODA</b><small>빈칸을 채우는 일기 대신, 말하고 싶을 때 짧게 말을 걸어요</small></div></li>
-    <li><span class="n">2</span><div><b>말로 털어놓기</b><small>회의에서 속상했던 일을 정리 없이 떠오르는 대로 말해요</small></div></li>
-    <li><span class="n">3</span><div><b>“저번 회의에 그 사람?”</b><small>지난 이야기를 기억해 먼저 알아보고 대화를 이어가요</small></div></li>
-    <li><span class="n">4</span><div><b>오늘의 스톤</b><small>적지 않아도 오늘 이야기가 속상 스톤으로 남아요</small></div></li>
-    <li><span class="n">5</span><div><b>감정의 큰 흐름</b><small>트렌드에서 하루가 아닌 한 달의 변화를 봐요</small></div></li>
+    <li><span class="n">1</span><div><b>19:14 회의 끝난 퇴근길</b><small>컷 5 · 홈에서 BODA가 "오늘 하루, 어땠어요?" 하고 물어요 · 탭바의 "대화하기"를 눌러요</small></div></li>
+    <li><span class="n">2</span><div><b>대화하기 · 말로 털어놓기</b><small>컷 6 · 정리하지 않고 떠오르는 대로 말해요 · "텍스트로 이야기하기"를 눌러 채팅으로</small></div></li>
+    <li><span class="n">3</span><div><b>오늘의 대화 · "저번 회의에 그 사람?"</b><small>컷 7 · 2주 전 이야기를 기억해 먼저 알아봐요 · 입력창을 눌러 답장, 보내기 · "정리하기"</small></div></li>
+    <li><span class="n">4</span><div><b>오늘의 스톤</b><small>캡슐이 숨 쉬듯 말랑이다 꾹 눌려 튀어 오르며 사라지고, 파란 말랑이(속상)가 솟았다 착지해요 · "확인"</small></div></li>
+    <li><span class="n">5</span><div><b>홈 → 트렌드 · 감정의 큰 흐름</b><small>컷 8 · 월간에서 목요일마다 속상했다가 일요일 산책 뒤 가벼워진 흐름을 봐요 · 일간/주간/월간 전환 · 주간·월간의 오늘 칸은 하루가 끝나야 채워져요</small></div></li>
   </ol>
   <button class="nx" id="stNext">다음</button>
 </aside>
