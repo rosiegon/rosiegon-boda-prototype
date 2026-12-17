@@ -1412,7 +1412,8 @@ const STONE={calm:'<img src="assets/malang-thumb.png">',anx:'<img src="assets/ma
   exc:'<img src="assets/malang-excited.png"><img src="assets/malang-excited.png" style="mix-blend-mode:screen;opacity:.6">',
   angry:'<img src="assets/malang-red-angry.png">',sad:'<img src="assets/malang-blue.png"><img src="assets/malang-blue.png" style="mix-blend-mode:screen;opacity:.5">',none:'<img src="assets/no-stone.png">'};
 const stn=k=>`<div class="stn${k==='none'?' none':''}">${STONE[k]}</div>`;
-const todayK=()=>convoDone?'sad':'none';
+// 규칙: 주간·월간의 오늘 칸은 하루 끝 마지막 대화까지 합쳐서 받는 결과라, 하루 중에는 비워 둔다
+const todayK=()=>'none';
 // 12월 기록: 대화한 날만 스톤, 나머지는 빈 스톤
 const DEC={1:'calm',2:'calm',3:'sad',4:'calm',6:'exc',7:'calm',8:'calm',9:'calm',10:'sad',11:'calm',13:'exc',14:'calm',15:'calm',16:'calm'}; // 적지 않고 짧게 말한 날들: 목요일 주간회의 날마다 속상, 일요일 산책 날 기쁨
 function tension(el,labels,pts,peakI,sel){
@@ -1456,7 +1457,7 @@ function renderMonth(){
   }
   $('#tmCal').innerHTML=h;
   $('#tmBrief').textContent=convoDone?'목요일 주간회의가 있는 날마다 마음이 가라앉았어요':'12월은 평온한 날이 가장 많았어요';
-  $('#tmBriefF').textContent=convoDone?'3주 연속 목요일에 속상 스톤, 일요일 산책 뒤엔 가벼워졌어요':'한 줄도 적지 않았지만, 짧게 나눈 이야기로 흐름이 쌓였어요';
+  $('#tmBriefF').textContent=convoDone?'목요일마다 속상 스톤이 쌓였고, 일요일 산책 뒤엔 가벼워졌어요':'한 줄도 적지 않았지만, 짧게 나눈 이야기로 흐름이 쌓였어요';
   rhythm($('#tmRhy'),['1주','2주','3주','4주','5주'],[[23.5,6.83,'#c9b0f9'],[23.83,7,'#c9b0f9'],[23.33,6.9,'#d1d6db']],2);
   $('#tmTenTx').textContent='매주 목요일 오후에 가장 긴장했어요';tension($('#tmChart'),['1주','2주','3주','4주','5주'],[4,6,0],2,2);
   if(convoDone){$('#tmReco').innerHTML='목요일 저녁은 비워 두고<br>30분 걸어볼까요?';$('#tmRecoF').textContent='이번 달 감정 흐름을 보고 골랐어요';}
