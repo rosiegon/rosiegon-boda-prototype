@@ -72,6 +72,27 @@ button{font:inherit;border:0;padding:0;background:none;color:inherit;cursor:poin
 #ctl{position:fixed;left:16px;bottom:14px;display:flex;gap:8px;font:500 13px "Pretendard Variable",sans-serif;color:#8e94a1;align-items:center}
 #ctl button{padding:8px 12px;border-radius:10px;background:#1f1f23;color:#c9cdd6}
 #ctl.hide{display:none}
+/* 시나리오 패널 (폰 밖) — 모든 프로토타입 공통 (회의 스레드 기준) */
+#story{position:fixed;left:max(24px,calc(50% - 600px));top:24px;width:340px;font-family:"Pretendard Variable",sans-serif;color:#d9d9e1}
+#story.hide{display:none}
+#story .k{font-size:13px;font-weight:700;color:#9b6bf2}
+#story h1{margin:6px 0 4px;font-size:20px;font-weight:800;line-height:1.4;color:#f2f2f2;letter-spacing:-.3px}
+#story ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#story li{display:flex;gap:12px;padding:10px 12px;border-radius:14px;background:#17171b;border:1px solid transparent;transition:background .3s,border-color .3s}
+#story li .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#26262c;color:#8e94a1}
+#story li b{display:block;font-size:14px;font-weight:600;color:#d9d9e1}
+#story li small{display:block;font-size:12px;line-height:1.5;color:#6c7382;margin-top:2px}
+#story li.on{background:#221a33;border-color:rgba(141,67,243,.55)}
+#story li.on .n{background:#8d43f3;color:#fff}
+#story li.done .n{background:#3a2a5c;color:#cbb3ff}
+#story h2{margin:18px 0 8px;font-size:12px;font-weight:600;color:#6c7382}
+#story .prob{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#story .prob p{font-size:12px;line-height:1.5;color:#8e94a1;background:#17171b;border-radius:10px;padding:10px}
+#story .prob b{display:block;font-size:11px;color:#e05a5a;margin-bottom:2px}
+#story{max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:none}
+#story::-webkit-scrollbar{display:none}
+#story .nx{margin-top:14px;width:100%;height:44px;border-radius:12px;background:#8d43f3;color:#fff;font-size:14px;font-weight:600}
+#story .nx:disabled{opacity:.35;cursor:default}
 .malang .mt,.malang .mb{position:absolute;inset:0;transform-origin:50% 100%}
 .malang .mb{animation:breathe 2.8s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.025,.975)}}
@@ -513,10 +534,7 @@ div.mr:active{background:none}
   <div class="a" style="left:0;top:0;width:360px;height:108px;background:#222327"></div>
   <p class="a m lh" style="left:96px;top:61px;width:168px;text-align:center;font-size:20px;color:#fafafb">말랑이 콜렉션</p>
   <button class="a-ic a" id="colClose" style="left:312px;top:60px" aria-label="닫기"><img src="assets/close.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"></button>
-  <div class="ctile" style="left:16px;top:112px"><img class="a" src="assets/malang-thumb.png" style="left:24px;top:28px;width:110px;height:110px"><img class="a" src="assets/malang-thumb.png" style="left:24px;top:28px;width:110px;height:110px;mix-blend-mode:screen;opacity:.8"></div>
-  <div class="ctile" style="left:182px;top:112px"><img class="a" src="assets/rabbit.png" style="left:24px;top:28px;width:110px;height:110px"><img class="a" src="assets/rabbit.png" style="left:24px;top:28px;width:110px;height:110px;mix-blend-mode:screen"></div>
-  <div class="ctile" style="left:16px;top:294px"><img class="a" src="assets/flower.png" style="left:19px;top:23px;width:120px;height:120px"><img class="a" src="assets/flower.png" style="left:19px;top:23px;width:120px;height:120px;mix-blend-mode:screen;opacity:.6"></div>
-  <button class="ctile" id="lockTile" style="left:182px;top:294px" aria-label="잠긴 말랑이"><img class="a" src="assets/star.png" style="left:24px;top:28px;width:110px;height:110px;opacity:.5"><img class="a" src="assets/lock.svg" style="left:67px;top:71px;width:24px;height:24px"></button>
+  <div class="a" id="colScroll" style="left:0;top:108px;width:360px;height:672px;overflow-y:auto;scrollbar-width:none"><div style="display:flex;flex-wrap:wrap;gap:12px 4px;padding:4px 16px 40px"><div class="ctile" style="position:relative"><img class="a" src="assets/malang-thumb.png" style="left:24px;top:28px;width:110px;height:110px"><img class="a" src="assets/malang-thumb.png" style="left:24px;top:28px;width:110px;height:110px;mix-blend-mode:screen;opacity:0.8"></div><div class="ctile" style="position:relative"><img class="a" src="assets/rabbit.png" style="left:24px;top:28px;width:110px;height:110px"><img class="a" src="assets/rabbit.png" style="left:24px;top:28px;width:110px;height:110px;mix-blend-mode:screen;opacity:1"></div><div class="ctile" style="position:relative"><img class="a" src="assets/flower.png" style="left:19px;top:23px;width:120px;height:120px"><img class="a" src="assets/flower.png" style="left:19px;top:23px;width:120px;height:120px;mix-blend-mode:screen;opacity:0.6"></div><div class="ctile" style="position:relative"><img class="a" src="assets/ch-bowl-th.png" style="left:21px;top:25px;width:116px;height:116px"></div><div class="ctile" style="position:relative"><img class="a" src="assets/ch-gem-th.png" style="left:21px;top:25px;width:116px;height:116px"></div><div class="ctile" style="position:relative"><img class="a" src="assets/ch-star-th.png" style="left:21px;top:25px;width:116px;height:116px"></div><div class="ctile" style="position:relative"><img class="a" src="assets/ch-cone-th.png" style="left:21px;top:25px;width:116px;height:116px"></div></div></div>
 </section>
 
 <!-- 11. 알림 -->
@@ -603,7 +621,7 @@ div.mr:active{background:none}
   <div class="a" id="capRing" style="left:130px;top:184px;width:100px;height:100px;border-radius:50%;border:2px solid rgba(255,237,250,.8);opacity:0;pointer-events:none"></div>
   <div class="a" id="capBurst" style="left:180px;top:234px;width:0;height:0"></div>
   <div class="a" id="capBox" style="left:80px;top:134px;width:200px;height:200px">
-    <img class="a" id="capImg" src="assets/capsule-red.png" style="inset:0;width:100%;height:100%;filter:drop-shadow(0 40px 80px #441f70)">
+    <div class="a" id="capImg" style="inset:0;filter:drop-shadow(0 40px 80px #441f70)"></div>
     <canvas class="a jelly" id="capJelly" style="left:-50px;top:-50px;width:300px;height:300px;opacity:0"></canvas>
     <div class="a" id="capGlow"></div>
   </div>
@@ -708,7 +726,7 @@ div.mr:active{background:none}
         <i style="position:absolute;left:163px;top:33px;width:1px;height:48px;background:rgba(255,255,255,.08)"></i>
         <button id="myCol" style="position:absolute;left:164px;top:0;width:164px;height:116px">
           <span style="position:absolute;left:70px;top:19px;width:24px;height:24px;filter:drop-shadow(0 15px 30px rgba(24,24,28,.5))"><img src="assets/my-col.png" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/my-col.png" style="position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.4"></span>
-          <span class="mst" style="left:30px;top:51px">말랑이 컬렉션</span><span class="msv" style="left:30px;top:71px"><span id="myColN">3</span>종</span>
+          <span class="mst" style="left:30px;top:51px">말랑이 컬렉션</span><span class="msv" style="left:30px;top:71px"><span id="myColN">7</span>종</span>
         </button>
       </div>
       <div class="mcard" style="top:494px;height:96px">
@@ -768,7 +786,7 @@ div.mr:active{background:none}
 </section>
 
 <div id="toast"></div>
-<div class="sbar" id="sbar"><img class="a" src="assets/wifi.svg" style="right:58px;top:17px;width:18px;height:13px"><img class="a" src="assets/battery.svg" style="right:26.4px;top:17px;width:26.603px;height:12.5px"><img class="a" src="assets/reception.svg" style="right:81.85px;top:18px;width:18.15px;height:11px"><p class="t" id="clock">19:02</p></div>
+<div class="sbar" id="sbar"><img class="a" src="assets/wifi.svg" style="right:58px;top:17px;width:18px;height:13px"><img class="a" src="assets/battery.svg" style="right:26.4px;top:17px;width:26.603px;height:12.5px"><img class="a" src="assets/reception.svg" style="right:81.85px;top:18px;width:18.15px;height:11px"><p class="t" id="clock">23:02</p></div>
 <div id="alert"><div class="box">
   <h4>‘BODA’이(가) 사용자의 캘린더에 접근하려고 합니다</h4>
   <div class="msg">일정이 있는 날엔<br>일정이 끝난 뒤에 말을 걸게요.</div>
@@ -776,6 +794,27 @@ div.mr:active{background:none}
 </div></div>
 
 </div></div>
+<aside id="story">
+  <p class="k">Original</p>
+  <h1>처음 만난 BODA에게<br>하루를 털어놓기까지</h1>
+  <h2>온보딩 · 인터랙션</h2>
+  <ol id="stSteps">
+    <li><span class="n">1</span><div><b>로그인</b><small>"Apple로 계속하기" 등 아무 버튼이나 눌러요</small></div></li>
+    <li><span class="n">2</span><div><b>건강 기록 연결</b><small>수면·HRV·심박수를 읽어요 · "계속" → 건강 접근 시트에서 "허용"</small></div></li>
+    <li><span class="n">3</span><div><b>캘린더 연결</b><small>일정 중엔 조용히, 끝난 뒤에 말을 걸어요 · "계속"</small></div></li>
+    <li><span class="n">4</span><div><b>BODA 소개</b><small>말랑이 색·수면·속마음·새 말랑이 4장 · 옆으로 넘기거나 "다음", "건너뛰기"</small></div></li>
+    <li><span class="n">5</span><div><b>이름 정하기</b><small>말랑이 이름과 내 이름을 말로 정해요 · "직접 입력할게요"도 가능 · "계속"</small></div></li>
+  </ol>
+  <h2>하루 대화 (23:02) · 인터랙션</h2>
+  <ol id="stSteps2" start="6">
+    <li><span class="n">6</span><div><b>홈</b><small>말랑이를 누르거나 끌면 말랑하게 움직여요 · 탭바의 "대화하기"</small></div></li>
+    <li><span class="n">7</span><div><b>대화하기 · 말로 털어놓기</b><small>저녁 약속이 다툼으로 끝난 이야기를 말해요 · "텍스트로 이야기하기"를 눌러 채팅으로</small></div></li>
+    <li><span class="n">8</span><div><b>오늘의 대화</b><small>입력창을 눌러 답장, 보내기 · "정리하기"</small></div></li>
+    <li><span class="n">9</span><div><b>오늘의 스톤</b><small>캡슐이 숨 쉬듯 말랑이다 꾹 눌려 튀어 오르며 사라지고, 빨간 말랑이(분노)가 솟았다 착지해요 · "확인"</small></div></li>
+    <li><span class="n">10</span><div><b>홈 → 트렌드</b><small>탭바에서 트렌드 · 일간/주간/월간 전환 · 주간·월간의 오늘 칸은 하루가 끝나야 채워져요</small></div></li>
+    <li><span class="n">11</span><div><b>마이페이지 · 말랑이 설정</b><small>말랑이 7종 중 골라 바꾸고 말랑함을 조절해요 · "저장"</small></div></li>
+  </ol>
+</aside>
 <div id="ctl"><button id="ctlBack">← 뒤로</button><button id="ctlReset">처음부터</button><span id="ctlName"></span></div>
 
 <script src="jelly.js"></script>
@@ -799,7 +838,7 @@ let scale=1;
 function fit(){
   const w=innerWidth,h=innerHeight,mobile=w<=500;
   phone.classList.toggle('bleed',mobile);
-  $('#ctl').classList.toggle('hide',mobile);
+  $('#ctl').classList.toggle('hide',mobile);$('#story').classList.toggle('hide',w<1080);
   scale=mobile?Math.min(w/360,h/780):Math.min((h-60)/780,(w-60)/360,1.2);
   phone.style.transform=`scale(${scale})`;
 }
@@ -812,7 +851,15 @@ const shade=el=>$('.shade',el);
 function place(el,x,y,t){el.style.transition=t?`transform ${DUR}ms ${EASE}`:'none';el.style.transform=`translate(${x}%,${y}%)`;}
 function dim(el,o,t){const s=shade(el);s.style.transition=t?`opacity ${DUR}ms ${EASE}`:'none';s.style.opacity=o;}
 function done(fn){setTimeout(()=>{busy=false;fn&&fn()},DUR)}
-function enter(id,fresh){const f=HOOK[id];fresh&&f&&f();$('#ctlName').textContent=LABEL[id]||'';const [x,y]=SB[scr(id).dataset.sb];const c=$('#clock');c.style.left=x+'px';c.style.top=y+'px';}
+/* 패널: 지금 화면에 맞는 단계를 강조 */
+const STEP_OF={login:0,healthIntro:1,healthSheet:1,calendar:2,intro:3,botName:4,userName:4,home:5,voice:6,chat:7,capsule:8,trend:9,my:10,myMal:10,settings:10,collection:10,noti:10,notiSet:10,notiPick:10};
+let convoSeen=false;
+function storySync(id){
+  let k=STEP_OF[id]??0; if(id==='home'&&convoSeen)k=9; if(id==='capsule')convoSeen=true; if(id==='login')convoSeen=false;
+  $$('#story li').forEach((li,i)=>{li.classList.toggle('on',i===k);li.classList.toggle('done',i<k);});
+  const on=$('#story li.on'); on&&on.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function enter(id,fresh){const f=HOOK[id];fresh&&f&&f();storySync(id);$('#ctlName').textContent=LABEL[id]||'';const [x,y]=SB[scr(id).dataset.sb];const c=$('#clock');c.style.left=x+'px';c.style.top=y+'px';}
 function go(id,{type='push',root=false}={}){
   $("#toast")&&$("#toast").classList.remove("on");
   if(busy)return; busy=true;
@@ -892,7 +939,14 @@ function syncAll(){$('#allOn span').textContent=tgs.every(t=>t.classList.contain
 tgs.forEach(t=>t.onclick=()=>{t.classList.toggle('on');syncAll();});
 $('#allOn').onclick=()=>{const all=tgs.every(t=>t.classList.contains('on'));tgs.forEach(t=>t.classList.toggle('on',!all));syncAll();};
 $$('[data-sheet]').forEach(b=>b.onclick=()=>{
-  if(busy)return; back(); setTimeout(()=>go('calendar',{root:false}),DUR+60);
+  // 시트를 내리면 바로 캘린더 연결이 보이도록, 시트 아래 화면을 캘린더로 바꿔 둔 뒤 시트만 내린다
+  // (건강 기록 연결 화면이 한 번 더 깜빡이지 않게)
+  if(busy)return;
+  const sh=stack.pop(), under=scr(stack.at(-1)), cal=scr('calendar'), sheet=scr(sh);
+  cal.classList.add('on');place(cal,0,0,0);dim(cal,.4,0);cal.style.zIndex=stack.length+1;
+  under.classList.remove('on');
+  stack.push('calendar',sh); sheet.style.zIndex=stack.length+1;
+  back();
 });
 
 /* 4 calendar + iOS alert */
@@ -1013,7 +1067,6 @@ $('#setBack').onclick=()=>back();
 $('#saveBtn').onclick=()=>{homeSoft=setSoft;homeJ.setSoft(SOFT[homeSoft]);if(homeCh!==setCh){homeCh=setCh;homeJ.setShape({...CH[homeCh],cy:cyFor(homeCh,HOME_CY,320,460)});voiceJ.setShape({...CH[homeCh],cy:cyFor(homeCh,.469,280,420)});}back();};
 $('#addBtn').onclick=()=>go('collection',{type:'sheet'});
 $('#colClose').onclick=()=>back();
-$('#lockTile').onclick=e=>e.currentTarget.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:320});
 /* 말랑함 슬라이더: 탭하거나 끌어서 3단계에 착 붙음 */
 const track=$('#track'), knob=$('#knob'), STOPS=[-1,139,279];
 function placeKnob(i){knob.style.left=STOPS[i]+'px';}
@@ -1030,7 +1083,7 @@ placeKnob(setSoft);
 /* 알림 · 알림 설정 */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NOTI=[
-  {g:'today',f:'log',ic:'assets/n-stone.png',ti:'스톤 생성',tm:'오후 9:42',bd:'오늘 이야기로 새 스톤이 생겼어요',stone:1},
+  {g:'today',f:'log',ic:'assets/n-stone.png',ti:'스톤 생성',tm:'오후 11:16',bd:'오늘 이야기로 새 스톤이 생겼어요',stone:1},
   {g:'today',f:'talk',ic:'assets/n-message.svg',ti:'대화 제안',tm:'오후 3:40',bd:'아까 일정 많이 긴장됐죠? 얘기해봐요',unread:1},
   {g:'week',f:'talk',ic:'assets/n-sleep.svg',ti:'수면 알림',tm:'어제',bd:'오늘도 수고했어요. 푹 자요'},
   {g:'week',f:'talk',ic:'assets/n-heart.svg',ti:'오늘의 대화',tm:'어제',bd:'오늘 하루 어땠는지 들려줄래요?'},
@@ -1106,7 +1159,9 @@ const voiceJ=new Jelly($('#voiceJelly'),{...CH.round,W:360,Hh:420,S:280,cx:.5,cy
 const capJ=new Jelly($('#capJelly'),{...CH.round,eyes:'assets/malang-eyes-angry.png',W:300,Hh:300,S:200,cx:.5,cy:.5,soft:SOFT[1]});capJ.setHue(80,true);
 const JELLIES=[homeJ,setJ,voiceJ,capJ];
 let emoHue=0;
-function setEmo(h){emoHue=h;voiceJ.setHue(h);$$('.vbg:not(.red) .hv').forEach(i=>i.style.filter=`hue-rotate(${(+i.dataset.h)*h/80}deg)`);}
+// 규칙: 캡슐(오늘의 스톤)을 받기 전까지 말랑이는 대화 직전 색(PRE)을 유지한다
+const PRE=0, keep=h=>convoDone?h:PRE;
+function setEmo(h){h=keep(h);emoHue=h;voiceJ.setHue(h);$$('.vbg:not(.red) .hv').forEach(i=>i.style.filter=`hue-rotate(${(+i.dataset.h)*h/80}deg)`);}
 $$('.vbg.red .hv').forEach(i=>i.style.filter=`hue-rotate(${+i.dataset.h}deg)`);
 $$('.tab[data-tab]').forEach(t=>t.onclick=()=>{const id=t.dataset.tab;if(stack.at(-1)!==id)go(id,{type:'tab',root:true});});
 $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -1157,7 +1212,7 @@ const SCRIPT=[
 ];
 const MORE={u:'오늘은 노래 듣다가 일찍 잘래',b:['좋은 생각이에요. 오늘은 푹 쉬어요','오늘은 여기까지 정리할까요?'],h:58,t:'오후 11:15',end:1};
 const L=$('#chatList'); let chatStarted=false, step=0, pending=null, typing=false, curHue=0;
-const avatar=h=>`<div class="cv-av" style="filter:hue-rotate(${h}deg)"><img src="assets/malang-thumb.png"><img src="assets/malang-thumb.png" style="mix-blend-mode:screen;opacity:.6"></div>`;
+const avatar=h=>`<div class="cv-av" style="filter:hue-rotate(${keep(h)}deg)"><img src="assets/malang-thumb.png"><img src="assets/malang-thumb.png" style="mix-blend-mode:screen;opacity:.6"></div>`;
 const toBottom=(sm=true)=>L.scrollTo({top:L.scrollHeight,behavior:sm?'smooth':'auto'});
 function group(who,h){const g=document.createElement('div');g.className='cv-g '+who;g.innerHTML=(who==='b'?avatar(h):'')+'<div class="cv-col"></div>';L.appendChild(g);return g;}
 function row(g,text,t,anim){
@@ -1187,7 +1242,7 @@ function renderHist(){
 }
 async function bodaSay(lines,t,h,id){
   const g=group('b',curHue); const av=$('.cv-av',g); av.classList.add('cv-in');
-  requestAnimationFrame(()=>{av.style.filter=`hue-rotate(${h}deg)`;}); curHue=h; setEmo(h);
+  requestAnimationFrame(()=>{av.style.filter=`hue-rotate(${keep(h)}deg)`;}); curHue=h; setEmo(h);
   for(let i=0;i<lines.length;i++){
     const r=row(g,'',i===lines.length-1?t:'',1); $('.cv-b',r).innerHTML='<div class="cv-dots"><i></i><i></i><i></i></div>'; toBottom();
     await sleep(650+Math.min(900,lines[i].length*28)); if(id!==chatRun)return;
@@ -1232,38 +1287,58 @@ function showChips(id){
 }
 
 /* 오늘의 스톤: 캡슐이 흔들리다 팡! 터지며 말랑이가 나온다 */
+// 캡슐: 원본 껍질 색 그대로, 안에는 지금 함께하는 말랑이가 감정 색으로 은은하게 비친다
+function capMal(){
+  const c=homeCh==='round'?['malang-body','malang-eyes-angry']:['ch-'+homeCh+'-body','ch-'+homeCh+'-eyes'];
+  const box=homeCh==='round'?'left:18%;top:15%;width:64%;height:64%':'left:18%;top:11%;width:64%;height:64%';
+  $('#capImg').innerHTML=`<img class="a" src="assets/capsule-shell.png" style="inset:0;width:100%;height:100%">
+    <img class="a" src="assets/${c[0]}.png" style="${box};filter:hue-rotate(${80}deg) blur(3px) saturate(1.25);opacity:.95">
+    <img class="a" src="assets/capsule-shell.png" style="inset:0;width:100%;height:100%;opacity:.32">
+    <img class="a" src="assets/cap-${c[1]}.png" style="${box}">`;
+  capJ.setShape({...CH[homeCh],eyes:homeCh==='round'?'assets/malang-eyes-angry.png':CH[homeCh].eyes,cy:.5});
+}
 HOOK.capsule=()=>{
+  capMal();
   const S=$('#capsule'), box=$('#capBox'), cap=$('#capImg'), mal=$('#capJelly'), gl=$('#capGlow'), fl=$('#capFlash'), ring=$('#capRing'), burst=$('#capBurst');
   const halo=$$('#capsule img[src*="halo"]');
   const tx=$$('#capsule .capTx'); tx.forEach(e=>e.style.transition='none'); S.classList.remove('show'); void S.offsetWidth; tx.forEach((e,i)=>{e.style.transition='';e.style.transitionDelay=(i*90)+'ms';}); mal.style.opacity=0; gl.style.opacity=0; cap.style.opacity=1; burst.innerHTML='';
   [box,cap,mal,gl,fl,ring,S,...halo].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
-  const T0=600, DRUM=2200, POP=T0+DRUM+180;
-  // 1) 툭 떨어지며 등장
-  box.animate([{transform:'translateY(-60px) scale(.5)',opacity:0},{transform:'translateY(6px) scale(1.04,.96)',opacity:1,offset:.65},{transform:'translateY(0) scale(1)',opacity:1}],{duration:600,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'});
-  // 2) 두구두구: 점점 빨라지고 커지는 흔들림 + 깡총
-  const kf=[]; let ph=0; const N=60;
-  for(let i=0;i<=N;i++){const t=i/N, f=3+t*t*16, A=2+t*11; ph+=f/N*Math.PI*2*1.1;
-    const hop=Math.abs(Math.sin(ph*.5))*(2+t*7), sc=1+t*.12;
-    kf.push({transform:`translateY(${(-hop).toFixed(2)}px) rotate(${(A*Math.sin(ph)).toFixed(2)}deg) scale(${sc.toFixed(3)})`,offset:t});}
-  cap.animate(kf,{duration:DRUM,delay:T0,easing:'linear',fill:'both'});
-  // 모이는 빛: 캡슐 뒤가 점점 밝아짐
-  gl.animate([{opacity:0,transform:'scale(1)'},{opacity:.35,transform:'scale(3.2)',offset:.5},{opacity:.6,transform:'scale(4)',offset:.8},{opacity:.25,transform:'scale(2.6)'}],{duration:DRUM,delay:T0,easing:'ease-in',fill:'both'});
-  halo.forEach((h,i)=>h.animate([{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1.04)',offset:.5},{opacity:1,transform:'scale(.97)',offset:.75},{opacity:1,transform:'scale(1.06)'}],{duration:DRUM/2,delay:T0+i*80,iterations:2,easing:'ease-in-out'}));
-  // 3) 움찔 (준비)
-  cap.animate([{transform:'scale(1.12)'},{transform:'scale(1.24,.9)'},{transform:'scale(1.3)'}],{duration:180,delay:T0+DRUM,easing:'ease-in',fill:'forwards'});
-  // 4) 빠밤!
-  cap.animate([{opacity:1,transform:'scale(1.3)'},{opacity:0,transform:'scale(1.7)'}],{duration:260,delay:POP,easing:'ease-out',fill:'forwards'});
-  fl.animate([{opacity:0},{opacity:1,offset:.12},{opacity:0}],{duration:900,delay:POP,easing:'ease-out'});
-  ring.animate([{opacity:.9,transform:'scale(.4)',borderWidth:'6px'},{opacity:0,transform:'scale(3.6)',borderWidth:'1px'}],{duration:800,delay:POP,easing:'cubic-bezier(.1,.7,.3,1)'});
-  gl.animate([{opacity:.6,transform:'scale(4)'},{opacity:1,transform:'scale(8)',offset:.25},{opacity:0,transform:'scale(9)'}],{duration:900,delay:POP,easing:'ease-out',fill:'forwards'});
-  for(let i=0;i<12;i++){const a=i/12*Math.PI*2+Math.random()*.3, d=110+Math.random()*70, sz=8+Math.random()*10;
-    const im=document.createElement('img'); im.src='assets/spark-a.svg'; im.className='a'; im.style.cssText=`left:${-sz/2}px;top:${-sz/2}px;width:${sz}px;height:${sz}px;opacity:0`; burst.appendChild(im);
-    im.animate([{opacity:0,transform:'translate(0,0) scale(.3) rotate(0)'},{opacity:1,transform:`translate(${Math.cos(a)*d*.55}px,${Math.sin(a)*d*.55}px) scale(1.2) rotate(90deg)`,offset:.35},{opacity:0,transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.4) rotate(200deg)`}],{duration:900+Math.random()*300,delay:POP+20,easing:'cubic-bezier(.15,.8,.3,1)',fill:'forwards'});}
-  mal.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.22,1.12)',offset:.35},{opacity:1,transform:'scale(.9,.96)',offset:.6},{opacity:1,transform:'scale(1.05,1.02)',offset:.8},{opacity:1,transform:'scale(1)'}],{duration:900,delay:POP+40,easing:'ease-out',fill:'forwards'});
-  setTimeout(()=>capJ.kick(1.8),POP+300);
-  // 말랑이가 튀어나오면 감정·문구·요약이 차례로 따라 올라옴
-  setTimeout(()=>S.classList.add('show'),POP+280);
-  S.animate([{transform:'translate(0,0)'},{transform:'translate(-4px,3px)'},{transform:'translate(4px,-2px)'},{transform:'translate(-2px,1px)'},{transform:'translate(0,0)'}],{duration:260,delay:POP,composite:'add'});
+  /* 캡슐 인터랙션 (모든 프로토타입 공통, Tessa 레퍼런스 12.17)
+     화면이 스르르 바뀌며 캡슐 등장 → 잠깐 숨 쉬듯 말랑 → 낮게 꾹 눌렸다가 → 위로 길게 튀어 오르며 사라짐
+     → 은은한 빛 + 반짝이 원 → 말랑이가 길쭉하게 솟았다가 착지하며 납작 → 동그랗게 자리잡고 → 문구 */
+  const IN=500, IDLE=1300, SQ=450, UP=230, POP=IN+IDLE+SQ+UP;
+  cap.style.transformOrigin='50% 80%'; mal.style.transformOrigin='50% 72%';
+  // 1) 등장: 제자리에서 살짝 커지며 나타남
+  box.animate([{transform:'scale(.92)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:IN,easing:'cubic-bezier(.2,.8,.3,1)',fill:'both'});
+  // 2) 숨 쉬듯 말랑 (작게 기울고 눌림)
+  cap.animate([{transform:'none'},{transform:'rotate(-2deg) scale(1.03,.97)',offset:.25},{transform:'rotate(1.5deg) scale(.98,1.03)',offset:.5},{transform:'rotate(-1.5deg) scale(1.03,.97)',offset:.75},{transform:'none'}],{duration:IDLE,delay:IN,easing:'ease-in-out'});
+  // 3) 꾹: 납작하게 눌리며 아래로 내려앉고 옆으로 눕는다
+  cap.animate([{transform:'none'},{transform:'translateY(22px) rotate(14deg) scale(1.24,.7)'}],{duration:SQ,delay:IN+IDLE,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+  // 4) 튀어오름: 세로로 길게 늘어나며 위로, 똑바로 선다
+  cap.animate([{transform:'translateY(22px) rotate(14deg) scale(1.24,.7)'},{transform:'translateY(-36px) rotate(-22deg) scale(.86,1.2)'}],{duration:UP,delay:IN+IDLE+SQ,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'});
+  // 5) 사라짐: 위로 흐려지며 빠져나감
+  cap.animate([{opacity:1,filter:'blur(0)',transform:'translateY(-36px) rotate(-22deg) scale(.86,1.2)'},{opacity:0,filter:'blur(8px)',transform:'translateY(-80px) rotate(-22deg) scale(.8,1.5)'}],{duration:200,delay:POP,easing:'ease-out',fill:'forwards'});
+  // 은은한 빛 + 퍼지는 원
+  fl.animate([{opacity:0},{opacity:.28,offset:.2},{opacity:0}],{duration:1100,delay:POP,easing:'ease-out'});
+  ring.animate([{opacity:.5,transform:'scale(.6)'},{opacity:.3,transform:'scale(2.4)',offset:.5},{opacity:0,transform:'scale(2.8)'}],{duration:1000,delay:POP,easing:'cubic-bezier(.1,.7,.3,1)'});
+  gl.animate([{opacity:0,transform:'scale(2)'},{opacity:.5,transform:'scale(7)',offset:.3},{opacity:0,transform:'scale(8)'}],{duration:1200,delay:POP,easing:'ease-out',fill:'forwards'});
+  // 반짝이: 흰색·분홍 별이 원을 그리며 퍼졌다가 사라짐
+  for(let i=0;i<20;i++){const a=i/20*Math.PI*2+Math.random()*.25, d0=30+Math.random()*30, d=95+Math.random()*45, sz=7+Math.random()*9, pink=i%2;
+    const im=document.createElement('img'); im.src='assets/spark-a.svg'; im.className='a'; im.style.cssText=`left:${-sz/2}px;top:${-sz/2}px;width:${sz}px;height:${sz}px;opacity:0${pink?';filter:sepia(1) saturate(8) hue-rotate(290deg) brightness(1.05)':''}`; burst.appendChild(im);
+    im.animate([{opacity:0,transform:`translate(${Math.cos(a)*d0}px,${Math.sin(a)*d0}px) scale(.4) rotate(0)`},{opacity:1,transform:`translate(${Math.cos(a)*d*.8}px,${Math.sin(a)*d*.8}px) scale(1.1) rotate(45deg)`,offset:.3},{opacity:1,transform:`translate(${Math.cos(a)*d*.95}px,${Math.sin(a)*d*.95}px) scale(1) rotate(70deg)`,offset:.65},{opacity:0,transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.5) rotate(90deg)`}],{duration:1100+Math.random()*300,delay:POP+30+Math.random()*80,easing:'cubic-bezier(.15,.8,.3,1)',fill:'forwards'});}
+  // 6) 말랑이: 흐릿하게 나타나 길쭉하게 솟고 → 떨어져 납작 착지 → 통통 → 제자리
+  mal.animate([
+    {opacity:0,transform:'translateY(0) scale(.45,.55)'},
+    {opacity:.55,transform:'translateY(-10px) scale(.6,.75)',offset:.14},
+    {opacity:1,transform:'translateY(-48px) scale(.86,1.24)',offset:.3},
+    {opacity:1,transform:'translateY(-30px) scale(.94,1.1)',offset:.42},
+    {opacity:1,transform:'translateY(6px) scale(1.18,.84)',offset:.55},
+    {opacity:1,transform:'translateY(10px) scale(1.3,.72)',offset:.64},
+    {opacity:1,transform:'translateY(-4px) scale(.94,1.07)',offset:.8},
+    {opacity:1,transform:'translateY(0) scale(1)'}],{duration:850,delay:POP+60,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(()=>capJ.kick(1.4),POP+600);
+  // 자리 잡고 나서 감정·문구·요약이 차례로 올라옴
+  setTimeout(()=>S.classList.add('show'),POP+1300);
 };
 let convoDone=false;
 $('#capOk').onclick=()=>{
@@ -1322,7 +1397,8 @@ const STONE={calm:'<img src="assets/malang-thumb.png">',anx:'<img src="assets/ma
   exc:'<img src="assets/malang-excited.png"><img src="assets/malang-excited.png" style="mix-blend-mode:screen;opacity:.6">',
   angry:'<img src="assets/malang-red-angry.png">',none:'<img src="assets/no-stone.png">'};
 const stn=k=>`<div class="stn${k==='none'?' none':''}">${STONE[k]}</div>`;
-const todayK=()=>convoDone?'angry':'exc';
+// 규칙: 주간·월간의 오늘 칸은 하루 끝 마지막 대화까지 합쳐서 받는 결과라, 하루 중에는 비워 둔다
+const todayK=()=>'none';
 // 12월 기록: 대화한 날만 스톤, 나머지는 빈 스톤
 const DEC={7:'exc',8:'calm',9:'calm',10:'anx',11:'calm',12:'calm',13:'exc',14:'calm',15:'anx'}; // 12.7 처음 만난 뒤 매일 대화
 function tension(el,labels,pts,peakI,sel){
@@ -1368,7 +1444,7 @@ function renderMonth(){
   }
   $('#tmCal').innerHTML=h;
   $('#tmBrief').textContent='12월은 평온한 날이 가장 많았어요';
-  $('#tmBriefF').textContent=convoDone?'대화한 날 10일, 오늘 처음 분노 스톤을 받았어요':'대화한 날 10일, 스톤 10개를 모았어요';
+  $('#tmBriefF').textContent=convoDone?'대화한 날 10일, 오늘 스톤은 하루가 끝나면 담겨요':'대화한 날 10일, 스톤 9개를 모았어요';
   rhythm($('#tmRhy'),['1주','2주','3주','4주','5주'],[[23.5,6.83,'#9b6bf2'],[23.83,7,'#c9b0f9'],[0.33,7.17,'#d1d6db']],2);
   if(convoDone){$('#tmTenTx').textContent='3주차에 가장 긴장했어요';tension($('#tmChart'),['1주','2주','3주','4주','5주'],[22,16,0],2,2);
     $('#tmReco').innerHTML='마음이 무거운 날엔 잠들기 30분 전<br>휴대폰을 내려놓아 볼까요?';$('#tmRecoF').textContent='이번 달 감정과 긴장도를 보고 골랐어요';}
@@ -1385,7 +1461,7 @@ $$('#trSeg button').forEach(b=>b.onclick=()=>{if(!b.classList.contains('on'))trV
 
 /* ===== 마이페이지 · 내 말랑이 ===== */
 const SPEC={round:'기본 말랑이',rabbit:'토끼',flower:'꽃 말랑이',bowl:'반구 말랑이',gem:'보석 말랑이',star:'별 말랑이',cone:'콘 말랑이'};
-const OWNED=['round','rabbit','star'];
+const OWNED=['round','rabbit','flower','bowl','gem','star','cone'];
 // 지금 기분 색이 입혀진 말랑이 (분노 대화 후엔 빨강)
 function malImg(c,mood){
   if(c==='round') return mood&&convoDone?'<div class="mal"><img src="assets/malang-red-angry.png"></div>':'<div class="mal"><img src="assets/malang-thumb.png"><img src="assets/malang-thumb.png" style="mix-blend-mode:screen;opacity:.8"></div>';

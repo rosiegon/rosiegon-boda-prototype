@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BODA 시나리오 · 괜찮다는 말 뒤의 마음</title>
+<meta name="claude:search" content="A clickable phone prototype of a BODA scenario: in the evening a rejection email arrives, the watch shows a rising heart rate while the user sits still, BODA notices and gently checks in, hears a low voice behind 'I'm fine', and the user and BODA name the feeling together before it becomes today's blue stone.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d0d0f;overflow:hidden}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#phone{position:relative;width:360px;height:780px;overflow:hidden;border-radius:44px;flex:none;transform-origin:center;box-shadow:0 0 0 10px #000,0 0 0 11px #2a2a2e,0 30px 80px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none}
+#phone.bleed{border-radius:0;box-shadow:none}
+p{margin:0}
+img{display:block;-webkit-user-drag:none;pointer-events:none}
+button{font:inherit;border:0;padding:0;background:none;color:inherit;cursor:pointer}
+.a{position:absolute}
+.nw{white-space:nowrap}
+.r{font-weight:400}.m{font-weight:500}.sb{font-weight:600}.b{font-weight:700}
+.lh{line-height:1.5}
+.scr{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#18181c,#1e1e23);display:none;will-change:transform}
+.scr.on{display:block}
+.shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50}
+.edge{position:absolute;left:0;top:0;bottom:0;width:22px;z-index:40;touch-action:none}
+/* status bar */
+.sbar{position:absolute;left:0;top:0;width:360px;height:44px;z-index:70;pointer-events:none}
+.sbar .t{position:absolute;transform:translateX(-50%);font:600 18px/1 "SF Pro Display",-apple-system,"Pretendard Variable",sans-serif;letter-spacing:-.36px;color:#fff;white-space:nowrap}
+/* buttons */
+.cta{position:absolute;left:16px;top:708px;width:328px;height:56px;border-radius:16px;background:#8d43f3;color:#fff;display:flex;align-items:center;justify-content:center;transition:filter .12s,transform .12s,opacity .25s}
+.cta:active,.social:active{filter:brightness(.85);transform:scale(.98)}
+.cta[disabled]{opacity:.4;pointer-events:none}
+.social{position:absolute;left:16px;width:328px;height:56px;border-radius:16px;display:flex;gap:8px;align-items:center;justify-content:center;overflow:hidden;transition:filter .12s,transform .12s}
+.link:active{opacity:.5}
+/* iOS toggle (from design: 64x28, knob 39) */
+.tg{position:absolute;left:248px;width:64px;height:28px;border-radius:100px;background:rgba(235,235,245,.3);overflow:hidden;transition:background .25s}
+.tg i{position:absolute;left:2px;top:2px;bottom:2px;width:39px;border-radius:100px;background:#fff;transition:left .3s cubic-bezier(.3,1.3,.5,1)}
+.tg.on{background:#30d158}.tg.on i{left:23px}
+/* progress */
+.prog{position:absolute;left:16px;top:108px;width:328px;height:3px;display:flex;gap:6px;overflow:hidden}
+.prog div{flex:1 0 0;height:2px;border-radius:3px;background:rgba(255,255,255,.24);overflow:hidden}
+.prog b{display:block;height:100%;width:0;background:#b58bff;border-radius:3px}
+/* pager */
+.pager{position:absolute;left:0;top:120px;width:360px;height:580px;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pager::-webkit-scrollbar{display:none}
+.pager.drag{scroll-snap-type:none;cursor:grabbing}
+.slide{position:relative;flex:none;width:360px;height:580px;scroll-snap-align:start;scroll-snap-stop:always}
+.ttl{position:absolute;left:20px;top:15px;width:320px;display:flex;flex-direction:column;gap:8px}
+/* names */
+.pill{position:absolute;left:50%;top:428px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:4px 12px 4px 10px;border-radius:14px;background:rgba(141,67,243,.16);transition:opacity .3s}
+.pill img{width:6px;height:6px;animation:blink 1.2s ease-in-out infinite}
+.pill.idle img{animation:none}
+@keyframes blink{50%{opacity:.25}}
+.nm{position:absolute;left:0;width:360px;top:464px;text-align:center}
+.nm .w{position:relative;display:inline-block}.nm .tx{display:inline-block;min-width:2px;font-size:32px;line-height:1.4;font-weight:700;color:#f2f2f2;outline:none;caret-color:#b58bff;white-space:nowrap}
+.nm .cur{position:absolute;left:calc(100% + 3px);top:6px;width:2px;height:32px;background:#b58bff;animation:cur 1s steps(1) infinite}
+.nm .w:focus-within .cur{display:none}
+@keyframes cur{50%{opacity:0}}
+.sub{position:absolute;left:0;width:360px;top:518px;text-align:center;font-size:14px;color:#8e94a1;transition:opacity .3s}
+/* alert */
+#alert{position:absolute;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.4);font-family:-apple-system,"SF Pro Text","Pretendard Variable",sans-serif}
+#alert.on{display:flex}
+#alert .box{width:270px;border-radius:14px;background:rgba(37,37,39,.86);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);overflow:hidden;color:#fff;text-align:center}
+#alert h4{margin:0;padding:19px 16px 2px;font-size:17px;font-weight:600;line-height:22px}
+#alert .msg{padding:0 16px 19px;font-size:13px;line-height:18px}
+#alert .row{display:flex;border-top:.5px solid rgba(84,84,88,.65)}
+#alert .row button{flex:1;height:44px;font-size:17px;color:#0a84ff}
+#alert .row button+button{border-left:.5px solid rgba(84,84,88,.65);font-weight:600}
+#alert .row button:active{background:rgba(255,255,255,.08)}
+/* outside controls */
+#ctl{position:fixed;left:16px;bottom:14px;display:flex;gap:8px;font:500 13px "Pretendard Variable",sans-serif;color:#8e94a1;align-items:center}
+#ctl button{padding:8px 12px;border-radius:10px;background:#1f1f23;color:#c9cdd6}
+#ctl.hide{display:none}
+/* ===== 시나리오: 잠금화면 ===== */
+#lock{background:#07050a}
+#lock .wall{position:absolute;inset:0;background:radial-gradient(420px 520px at 70% 18%,rgba(141,67,243,.42),rgba(141,67,243,0) 70%),radial-gradient(360px 420px at 10% 80%,rgba(242,64,203,.22),rgba(242,64,203,0) 70%),linear-gradient(#120b1c,#07050a)}
+#lock .lk{position:absolute;left:173px;top:52px;width:14px;height:18px;opacity:.9}
+#lock .ldate{position:absolute;left:0;top:78px;width:360px;text-align:center;font:600 18px/1.3 -apple-system,"SF Pro Text","Pretendard Variable",sans-serif;color:rgba(255,255,255,.88);letter-spacing:-.2px}
+#lock .ltime{position:absolute;left:0;top:96px;width:360px;text-align:center;font:600 92px/1.1 "SF Pro Display",-apple-system,"Pretendard Variable",sans-serif;color:rgba(255,255,255,.94);letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#lock .focus{position:absolute;left:50%;top:214px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:6px 14px 6px 10px;border-radius:100px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);font:500 13px/1.4 "Pretendard Variable",sans-serif;color:#fff;white-space:nowrap;opacity:0;transition:opacity .4s}
+#lock .focus.on{opacity:1}
+#lock .focus svg{width:16px;height:16px;flex:none}
+#lock .stack{position:absolute;left:9px;width:342px;top:476px;display:flex;flex-direction:column;gap:8px}
+.nb{position:relative;width:342px;display:flex;align-items:center;gap:12px;padding:10px 15px 10px 13px;border-radius:24px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);text-align:left;color:#fff}
+.nb .ap{flex:none;width:36px;height:36px;border-radius:9px;overflow:hidden;background:#171719;position:relative}
+.nb .ap img{position:absolute;left:1px;top:2px;width:34px;height:34px}
+.nb .c{flex:1;min-width:0}
+.nb .rw{display:flex;gap:8px;align-items:center;line-height:1.45}
+.nb .rw b{flex:1;font-size:14px;font-weight:600}
+.nb .rw small{font-size:12px;color:rgba(255,255,255,.55)}
+.nb .bd{display:block;white-space:pre-line;font-size:13px;line-height:1.4;color:rgba(255,255,255,.92);word-break:keep-all}
+.nb.old{opacity:.72;transform:scale(.97);transform-origin:50% 0}
+button.nb{cursor:pointer;transition:transform .15s}
+button.nb:active{transform:scale(.97)}
+.nb.tapme::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid rgba(181,139,255,.9);animation:tapme 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes tapme{0%,100%{opacity:0}50%{opacity:1}}
+#lock .lbtn{position:absolute;top:690px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);display:grid;place-items:center}
+#lock .lbtn svg{width:22px;height:22px}
+#lock .lhint{position:absolute;left:0;top:748px;width:360px;text-align:center;font:500 12px/1.4 "Pretendard Variable",sans-serif;color:rgba(255,255,255,.45);transition:opacity .3s}
+#lock .hi{position:absolute;left:120px;top:766px;width:120px;height:5px;border-radius:3px;background:rgba(255,255,255,.85)}
+#phone.buzz{animation:buzz .45s linear}
+@keyframes buzz{0%,100%{translate:0 0}15%{translate:-2px 0}30%{translate:2px 0}45%{translate:-2px 0}60%{translate:2px 0}75%{translate:-1px 0}}
+#sbar.lockbar #clock{opacity:0}
+/* 시나리오 패널 (폰 밖) */
+#story{position:fixed;right:calc(50% + 230px);top:50%;transform:translateY(-50%);width:360px;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:none;font-family:"Pretendard Variable",sans-serif;color:#d9d9e1}
+#story.hide{display:none}
+#story::-webkit-scrollbar{display:none}
+#story .sl{margin:0 0 8px;font-size:13px;font-weight:600;color:#8e94a1}
+#story .cuts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}
+#story .cuts div{padding:10px 12px;border-radius:14px;background:#17171b;font-size:12px;line-height:1.5;color:#a9aebb}
+#story .cuts b{display:block;font-size:12px;font-weight:700;color:#ff6b6b;margin-bottom:2px}
+#story .k{font-size:13px;font-weight:700;color:#9b6bf2}
+#story h1{margin:6px 0 18px;font-size:20px;font-weight:800;line-height:1.4;color:#f2f2f2;letter-spacing:-.3px}
+#story ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#story li{display:flex;gap:12px;padding:10px 12px;border-radius:14px;background:#17171b;border:1px solid transparent;transition:background .3s,border-color .3s}
+#story li .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#26262c;color:#8e94a1}
+#story li b{display:block;font-size:14px;font-weight:600;color:#d9d9e1}
+#story li small{display:block;font-size:12px;line-height:1.5;color:#6c7382;margin-top:2px}
+#story li.on{background:#221a33;border-color:rgba(141,67,243,.55)}
+#story li.on .n{background:#8d43f3;color:#fff}
+#story li.done .n{background:#3a2a5c;color:#cbb3ff}
+#story .nx{position:sticky;bottom:0;box-shadow:0 -14px 0 #0d0d0f;margin-top:14px;width:100%;height:44px;border-radius:12px;background:#8d43f3;color:#fff;font-size:14px;font-weight:600}
+#story .nx:disabled{opacity:.35;cursor:default}
+
+.malang .mt,.malang .mb{position:absolute;inset:0;transform-origin:50% 100%}
+.malang .mb{animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025,.975)}}
+.malang .eyes{transition:transform .07s ease-in}
+.malang.blink .eyes{transform:scaleY(.12)}
+.a-ic{position:relative;width:32px;height:32px;border-radius:8px;flex:none}
+.a-ic:active{opacity:.5}
+.jelly{touch-action:none}
+.tabbar{position:absolute;left:-3px;top:695px;width:360px;padding:0 16px 16px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabin{background:rgba(255,255,255,.05);border-radius:1000px;padding:14px 26px;display:flex;gap:12px}
+.tab{width:60px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;line-height:1.5;font-weight:500;color:#6c7382}
+.tab img{width:20px;height:20px}.tab.on{color:#fafafb;font-weight:600}
+.thumbs{position:absolute;left:0;top:112px;width:360px;overflow-x:auto;scrollbar-width:none}
+.thumbs::-webkit-scrollbar{display:none}
+.thumbs>div{display:flex;gap:7px;padding:0 16px;width:max-content}
+.th{position:relative;width:100px;height:80px;border-radius:16px;background:#1d1e21;border:2px solid #2f3036;overflow:hidden;flex:none}
+.th.sel{background:#191a1c;border:4px solid #8d43f3}
+.th.sel .f{margin:-2px}
+.th .f{opacity:.5;transition:opacity .2s}.th.sel .f{opacity:1}
+.th:active{transform:scale(.96)}
+.track{position:relative;height:40px;border-radius:1000px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);touch-action:none}
+.knob{position:absolute;top:-1px;left:-1px;width:40px;height:40px;transition:left .45s cubic-bezier(.3,1.45,.5,1)}
+.knob.drag{transition:none}
+.ctile{position:absolute;width:162px;height:170px;border-radius:16px;background:#1d1e21;border:2px solid #2f3036;overflow:hidden}
+.ctile img{margin:-2px}
+.sc{position:absolute;inset:0;overflow-y:auto;padding-top:108px;scrollbar-width:none;overscroll-behavior:contain}
+.sc::-webkit-scrollbar{display:none}
+.nbar{position:absolute;left:0;top:0;width:360px;height:108px;z-index:20;background:transparent;transition:background .2s,box-shadow .2s}
+.nbar>*{transform:translateY(44px)}
+.nbar.edge{background:rgba(34,35,39,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 .5px 0 rgba(255,255,255,.08)}
+.chips{display:flex;gap:8px;height:33px}
+.chip{padding:6px 16px;border-radius:16px;background:#2c2e33;color:#8e94a1;font-size:14px;line-height:1.5;font-weight:500;transition:background .2s,color .2s}
+.chip.on{background:#e9e7ee;color:#111113;font-weight:600}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec>h3{margin:0;font-size:16px;line-height:1.5;font-weight:500;color:#8e94a1}
+.card{display:flex;flex-direction:column;gap:4px;padding:20px 16px;border-radius:14px;background:#2b2d32;text-align:left;width:100%;transition:transform .12s,filter .12s}
+.card:active{transform:scale(.98);filter:brightness(1.1)}
+.card .hd{display:flex;gap:4px;align-items:center}
+.card .hd img{width:20px;height:20px;flex:none}
+.card .ti{flex:1 0 0;font-size:16px;line-height:1.5;font-weight:500;color:#8e94a1}
+.card .tm{font-size:14px;line-height:1.5;font-weight:500;color:#6c7382;white-space:nowrap}
+.card .hd .dot{width:6px;height:6px;transition:opacity .3s,width .3s}
+.card .bd{font-size:16px;line-height:1.5;font-weight:500;color:#d9d9e1}
+.end{padding:8px 0;text-align:center;font-size:14px;line-height:1.5;font-weight:500;color:#6c7382}
+.grp{background:#2b2d32;border-radius:14px;padding:6px 16px;display:flex;flex-direction:column}
+.grp .row{display:flex;gap:12px;align-items:center;padding:14px 0;text-align:left;width:100%}
+.grp .row+.row{border-top:1px solid #35353a}
+.grp button.row:active{opacity:.6}
+.grp .row .tx{flex:1 0 0;display:flex;flex-direction:column;gap:4px;font-weight:500;line-height:1.5}
+.grp .row .t1{font-size:16px;color:#d9d9e1}.grp .row .t2{font-size:14px;color:#6c7382}
+.grp .row .val{display:flex;gap:2px;align-items:center;font-size:14px;line-height:1.5;font-weight:500;color:#8e94a1;white-space:nowrap}
+.grp .row .val img{width:16px;height:17px}
+.sw{position:relative;width:64px;height:28px;border-radius:100px;background:rgba(235,235,245,.3);flex:none;transition:background .25s,opacity .25s}
+.sw i{position:absolute;left:2px;top:2px;width:39px;height:24px;border-radius:100px;background:#fff;transition:left .3s cubic-bezier(.3,1.3,.5,1)}
+.sw.on{background:#946dea}.sw.on i{left:23px}
+.sw[disabled]{opacity:.4}
+.chk{width:20px;height:20px;flex:none;opacity:0;transition:opacity .15s}
+.grp .row.sel .chk{opacity:1}
+
+/* 대화하기 · 오늘의 대화 · 캡슐 */
+.vig{left:0;top:0;width:360px;height:780px;background:radial-gradient(180px 557px at 180px 533px,rgba(0,0,0,0) 45%,rgba(0,0,0,.75) 100%)}
+.hv{transition:filter 2.2s ease}
+.orb{will-change:transform}
+.o1{animation:orb1 14s linear infinite}.o2{animation:orb2 16s linear infinite}.o3{animation:orb3 15s linear infinite}
+.core{animation:core 4s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes orb1{0%{translate:0 0}25%{translate:-95px 120px}50%{translate:-190px 0}75%{translate:-95px -120px}100%{translate:0 0}}
+@keyframes orb2{0%{translate:0 0}25%{translate:-35px -164px}50%{translate:95px -208px}75%{translate:130px -44px}100%{translate:0 0}}
+@keyframes orb3{0%{translate:0 0}25%{translate:130px 44px}50%{translate:95px 208px}75%{translate:-35px 164px}100%{translate:0 0}}
+@keyframes core{0%,100%{opacity:.6;scale:1}50%{opacity:1;scale:1.3}}
+#toText{height:48px;display:flex;gap:8px;align-items:center;padding:0 25px 0 22px;border-radius:24px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 1px 8px rgba(255,255,255,.18);font-size:14px;color:rgba(255,255,255,.92);transition:transform .12s}
+#toText:active{transform:scale(.96)}
+#toText.hint{animation:hint 1.8s ease-in-out infinite}
+@keyframes hint{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 1px 8px rgba(255,255,255,.18),0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 1px 8px rgba(255,255,255,.18),0 0 0 6px rgba(255,255,255,.12)}}
+#vCap{transition:opacity .35s}
+.sig{display:flex;gap:6px;align-items:center;padding:6px 14px 6px 10px;border-radius:100px;background:rgba(110,168,255,.14);border:1px solid rgba(140,185,255,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:13px;line-height:1.4;font-weight:500;color:#dbe7ff;white-space:nowrap;opacity:0;transform:translateY(-6px) scale(.96);transition:opacity .45s,transform .5s cubic-bezier(.3,1.3,.5,1)}
+.sig.on{opacity:1;transform:none}
+.sig img{width:16px;height:16px;opacity:.85}
+#chatList{left:0;top:108px;width:360px;height:588px;overflow-y:auto;scrollbar-width:none;padding:0 0 20px}
+#chatList::-webkit-scrollbar{display:none}
+.cv-when{margin:12px 0 0;text-align:center;font-weight:400;font-size:12px;line-height:1.5;color:#8e94a1}
+.cv-sys{display:flex;justify-content:center;margin-top:12px}
+.cv-sys span{font-weight:400;background:#2a2a2d;border-radius:13px;padding:4px 12px;font-size:12px;line-height:1.5;color:#8e94a1}
+.cv-g{display:flex;gap:8px;padding:0 16px;margin-top:12px}
+.cv-g.u{justify-content:flex-end}
+.cv-av{width:32px;height:32px;flex:none;position:relative;transition:filter 1.6s ease}
+.cv-av img{position:absolute;inset:0;width:100%;height:100%}
+.cv-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cv-g.u .cv-col{align-items:flex-end}
+.cv-r{display:flex;align-items:flex-end;gap:6px}
+.cv-g.u .cv-r{flex-direction:row-reverse}
+.cv-b{max-width:238px;padding:6px 12px;border-radius:18px;font-size:16px;line-height:1.5;font-weight:500;word-break:keep-all;overflow-wrap:anywhere;background:#2a2a2d;color:#d9d9e1}
+.cv-g.u .cv-b{background:#8d43f3;color:#fff}
+.cv-t{font-size:12px;line-height:1.5;font-weight:400;color:#8e94a1;white-space:nowrap;flex:none}
+.cv-in{animation:cvIn .32s cubic-bezier(.3,1.25,.5,1) both}
+.cv-g.b .cv-in{transform-origin:0 100%}.cv-g.u .cv-in{transform-origin:100% 100%}
+@keyframes cvIn{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
+.cv-dots{display:flex;gap:4px;align-items:center;height:24px;padding:0 2px}
+.cv-dots i{width:6px;height:6px;border-radius:3px;background:#8e94a1;animation:dot 1s ease-in-out infinite}
+.cv-dots i:nth-child(2){animation-delay:.15s}.cv-dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.cv-chips{display:flex;gap:8px;padding-left:56px;margin-top:12px}
+.cv-chips button{padding:9px 16px;border-radius:20px;font-size:14px;line-height:1.5;font-weight:500;background:#2a2a2d;color:#f2f2f2;transition:transform .12s,opacity .2s}
+.cv-chips button.pri{background:#8d43f3;color:#fff}
+.cv-chips button:active{transform:scale(.95)}
+#comp{left:16px;top:708px;width:328px;height:48px;border-radius:24px;background:#2a2a2d;transition:box-shadow .3s}
+#comp.hint{animation:cHint 1.8s ease-in-out infinite}
+@keyframes cHint{0%,100%{box-shadow:0 0 0 0 rgba(141,67,243,0)}50%{box-shadow:0 0 0 2px rgba(141,67,243,.55)}}
+#compTx{position:absolute;left:20px;top:12px;width:252px;font-size:16px;line-height:1.5;font-weight:500;color:#f2f2f2;white-space:nowrap;overflow:hidden;text-overflow:clip;direction:ltr}
+#compTx.ph{color:#6c7382}
+#compTx.typing::after{content:"";display:inline-block;width:2px;height:18px;margin-left:1px;vertical-align:-3px;background:#b58bff;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+#sendBtn{position:absolute;left:284px;top:6px;width:36px;height:36px;border-radius:18px;background:#3a3a3e;transition:background .2s,transform .12s}
+#sendBtn img{position:absolute;left:8px;top:8px;width:20px;height:20px;transition:filter .2s}
+#sendBtn:not([disabled]){background:#8d43f3}
+#sendBtn:not([disabled]) img{filter:brightness(0) invert(1)}
+#sendBtn:not([disabled]):active{transform:scale(.92)}
+#capGlow{left:80px;top:80px;width:40px;height:40px;border-radius:50%;background:#ffedfa;filter:blur(18px);opacity:0}
+.emo{display:flex;gap:6px;align-items:center;padding:5px 14px 5px 12px;border-radius:100px;background:rgba(141,67,243,.2);border:1px solid rgba(181,139,255,.4);font-size:14px;color:#d9c4ff}
+.sumCard{border-radius:16px;padding:2px 16px;background:rgba(43,45,50,.2);border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.sumCard .sr{display:flex;align-items:center;padding:14px 0;line-height:1.5}
+.sumCard .sr span:first-child{flex:1;font-size:16px;color:#f2f2f2}
+.sumCard .sr span:last-child{font-size:14px;color:#8e94a1}
+.sumCard i{display:block;height:1px;background:rgba(255,255,255,.07)}
+.spk.s1{animation:tw 2s cubic-bezier(.5,0,.5,1) infinite alternate}
+.spk.s2{animation:tw 2.4s cubic-bezier(.5,0,.5,1) infinite alternate}
+.spk.s3{animation:tw3 2s cubic-bezier(.5,0,.5,1) infinite alternate}
+@keyframes tw{to{opacity:.2}}@keyframes tw3{from{opacity:.5}to{opacity:.75}}
+.capTx{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+#capsule.show .capTx{opacity:1;transform:none}
+
+/* 트렌드 */
+#trScroll::-webkit-scrollbar{display:none}
+.seg{width:328px;display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(25,25,29,.5)}
+.seg button{flex:1;padding:12px 16px;border-radius:8px;font-size:16px;line-height:1.5;font-weight:500;color:#4f5765;transition:background .2s,color .2s}
+.seg button.on{background:#252529;color:#fafafb;font-weight:600}
+.tr-date{display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.5;font-weight:500;color:#6c7382}
+.tr-date img{width:16px;height:16px}
+.tr-emo{height:272px;padding:8px 0;display:flex;flex-direction:column;gap:8px;align-items:center}
+.tr-bar{position:relative;width:296px;height:47px;flex:none}
+.tr-bar .trk,.tr-bar .seg-c{position:absolute;left:0;top:4px;width:296px;height:12px;border-radius:6px;background:#4e5563}
+.tr-bar img{position:absolute}
+.tr-bar span{position:absolute;top:26px;font-size:14px;line-height:1.5;font-weight:500;color:#8e94a1}
+.tr-card{display:flex;flex-direction:column;gap:12px;padding:20px 16px;border-radius:14px;background:#2b2d32;width:100%}
+.tr-num{flex-direction:row;gap:16px}
+.tr-num>div{flex:1;display:flex;flex-direction:column;gap:4px}
+.tr-num .k{font-size:14px;line-height:1.5;font-weight:500;color:#8e94a1}
+.tr-num .v{display:flex;align-items:baseline;gap:2px;white-space:pre}
+.tr-num .v b{font-size:22px;line-height:1.4;font-weight:700;color:#f2f2f2}
+.tr-num .v s{text-decoration:none;font-size:14px;line-height:1.5;font-weight:600;color:#d9d9e1}
+.tr-num .d{font-size:12px;line-height:1.5;font-weight:500;color:#6c7382}
+.tr-sec{display:flex;flex-direction:column;gap:8px;width:100%}
+.tr-h{padding-left:6px;font-size:16px;line-height:1.5;font-weight:500;color:#8e94a1}
+.tr-hd{display:flex;gap:4px;align-items:center;font-size:16px;line-height:1.5;font-weight:500;color:#8e94a1}
+.tr-hd img{width:20px;height:20px}
+.tr-card>.tr-hd{margin-bottom:-8px}
+.tr-body{font-size:16px;line-height:1.5;font-weight:500;color:#d9d9e1}
+.tr-div{display:block;height:1px;background:#212122}
+.tr-foot{font-size:14px;line-height:1.5;font-weight:500;color:#6c7382}
+#trChat:active{filter:brightness(1.1)}
+.tr-chart{position:relative;width:296px;height:110px;margin-top:8px}
+.tr-chart .gl{position:absolute;left:0;width:296px;height:1px;background:#2c2b33}
+.tr-chart .ax{position:absolute;left:0;top:92px;width:296px;display:flex;justify-content:space-between;font-size:12px;line-height:1.5;font-weight:500;color:#918e9b}
+.trv{display:none;flex-direction:column;gap:16px;width:328px;padding-top:8px}
+.trv.on{display:flex;animation:trIn .22s ease-out}
+@keyframes trIn{from{opacity:0}to{opacity:1}}
+.tr-cal{display:flex;flex-direction:column;gap:8px;padding:20px 16px;border-radius:14px;background:#2c2e33;width:100%}
+.tr-wd{display:flex;justify-content:space-between;width:100%}
+.tr-wd>span{width:36px;text-align:center;font-size:16px;line-height:1.5;font-weight:500;color:#8e94a1}
+.tr-wd>span.td{font-weight:600;color:#f3f2f7}
+.stn{position:relative;width:36px;height:36px;flex:none}
+.stn img{position:absolute;inset:0;width:100%;height:100%}
+.stn.none img{inset:3px;width:30px;height:30px}
+.tr-cal .wk{display:flex;justify-content:space-between;width:100%}
+.tr-cal .dc{width:36px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tr-cal .dc .stn{width:30px;height:30px}
+.tr-cal .dc .stn.none img{inset:0;width:30px;height:30px}
+.tr-cal .dc span{font-size:12px;line-height:1.5;font-weight:500;color:#6c7382}
+.tr-cal .dc span.td{font-weight:600;color:#f3f2f7}
+.tr-cal .dc.e{height:48px}
+.tr-hd2{display:flex;flex-direction:column;gap:4px}
+.tr-rhy{position:relative;width:296px;height:139px}
+.tr-rhy .hl{position:absolute;left:0;width:25px;font-size:12px;line-height:1.5;color:#77757c}
+.tr-rhy .gl{position:absolute;left:29px;width:267px;height:1px;background:#2c2b33}
+.tr-rhy .br{position:absolute;width:12px;border-radius:6px}
+.tr-rhy .bl{position:absolute;top:92px;width:24px;margin-left:-6px;text-align:center;font-size:12px;line-height:1.5;font-weight:500;color:#77757c}
+.tr-rhy .bl.sel{font-weight:700;color:#f3f2f7}
+.tr-rhy .lg{position:absolute;right:0;top:121px;display:flex;gap:12px;font-size:12px;line-height:1.5;color:#8b95a1}
+.tr-rhy .lg i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:4px;vertical-align:0}
+.tr-chart .pill{position:absolute;top:0;padding:2px 12px;border-radius:11px;background:#d9d9e1;color:#16151c;font-size:12px;line-height:1.5;font-weight:600;transform:translateX(-50%)}
+.tr-chart .ax span.sel{font-weight:700;color:#f3f2f7}
+.mcard{position:absolute;left:16px;width:328px;display:block;padding:0;background:#28282c;border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mr,.mr2{transition:background .15s}
+.mr{position:absolute;left:0;width:100%;display:block;text-align:left}
+.mr:active,.mr2:active,.mpill:active{background:rgba(255,255,255,.05)}
+div.mr:active{background:none}
+.mr img,.mr2 img{position:absolute}
+.mr .ml,.mr2 .ml{position:absolute;font-size:16px;line-height:1.5;font-weight:500;color:#f2f2f2;white-space:nowrap}
+.mr .ms,.mr2 .ms{position:absolute;font-size:14px;line-height:1.5;font-weight:400;color:#8e94a1;white-space:nowrap}
+.mr .mv{position:absolute;right:40px;top:17px;font-size:14px;line-height:1.5;font-weight:400;color:#8e94a1;white-space:nowrap}
+.mc{position:absolute;left:293px;width:14px;height:14px}
+.md{position:absolute;height:1px;background:rgba(255,255,255,.07)}
+.mh{position:absolute;font-size:14px;line-height:1.5;font-weight:500;color:#8e94a1;white-space:nowrap}
+.mpill{width:80px;height:32px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:12px;line-height:1.5;font-weight:500;color:#d9d9e1;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mst{position:absolute;width:104px;text-align:center;font-size:12px;line-height:1.5;font-weight:500;color:#8e94a1}
+.msv{position:absolute;width:104px;text-align:center;font-size:18px;line-height:1.4;font-weight:600;color:#f2f2f2}
+#myHd,#mmHd{transition:background .2s;pointer-events:none}
+#myHd.sc,#mmHd.sc{background:rgba(34,35,39,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 .5px 0 rgba(255,255,255,.06)}
+.mal{position:absolute;inset:0}
+.mal img{position:absolute;inset:0;width:100%;height:100%}
+.mbox{position:relative;width:160px;height:112px;border-radius:16px;background:#2a2b2e;border:1px solid rgba(255,255,255,.08);transition:background .2s,border-color .2s}
+.mbox.sel{background:#312d3c;border:3px solid rgba(131,64,223,.08)}
+.mbox .mal{inset:auto;left:50%;top:16px;width:56px;height:56px;margin-left:-28px}
+.mbox.sel .mal{top:14px}
+.mbox span{position:absolute;left:0;right:0;top:76px;text-align:center;font-size:12px;line-height:1.5;font-weight:500;color:#fafafb}
+.mbox.sel span{top:74px}
+.tr-chart .mk{position:absolute;filter:drop-shadow(0 16px 24px rgba(24,24,28,.6))}
+#toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:75;padding:14px 16px;border-radius:14px;background:rgba(60,61,66,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fafafb;font-size:14px;line-height:1.5;font-weight:500;opacity:0;transform:translateY(12px);transition:opacity .25s,transform .35s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+#toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="phone">
+
+<!-- 0. 잠금화면 (시나리오 시작) -->
+<section class="scr" id="lock" data-sb="c">
+  <div class="wall"></div>
+  <img class="lk" src="assets/lock.svg">
+  <p class="ldate">12월 16일 수요일</p>
+  <p class="ltime" id="lTime">19:48</p>
+  <div class="focus" id="lFocus"><svg viewBox="0 0 24 24" fill="#ff6b81" stroke="none"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.5.8-1.3 2.3-2.5 4.4-2.5 3.6 0 5.7 3.7 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg><span id="lFocusTx">워치 · 심박 78 BPM</span></div>
+  <div class="stack" id="lStack"></div>
+  <button class="lbtn" style="left:46px" aria-label="손전등"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8v5l-2 3v12h-4V10L8 7z"/><path d="M8 7h8"/></svg></button>
+  <button class="lbtn" style="left:264px" aria-label="카메라"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <p class="lhint" id="lHint"></p>
+  <i class="hi"></i>
+</section>
+
+<!-- 1. 로그인 / 회원가입 -->
+<section class="scr" id="login" data-sb="a">
+  <div class="a" style="left:-12px;top:68px;width:384px;height:384px"><img src="assets/glow-login.svg" style="width:100%;height:100%"></div>
+  <div class="a malang" style="left:100px;top:180px;width:160px;height:160px">
+    <div class="mt"><div class="mb"><div class="a" style="inset:0"><img class="a" src="assets/malang-body.png" style="inset:0;width:100%;height:100%;object-fit:cover"><img class="a eyes" src="assets/malang-eyes.png" style="inset:0;width:100%;height:100%;object-fit:cover;transform-origin:51.82% 48.39%"></div><div class="a" style="inset:0;mix-blend-mode:screen;opacity:.4"><img class="a" src="assets/malang-body.png" style="inset:0;width:100%;height:100%;object-fit:cover"><img class="a eyes" src="assets/malang-eyes.png" style="inset:0;width:100%;height:100%;object-fit:cover;transform-origin:51.82% 48.39%"></div></div></div>
+  </div>
+  <p class="a b lh nw" style="left:147px;top:364px;font-size:24px;color:#f2f2f2">BODA</p>
+  <p class="a r lh nw" style="left:59px;top:404px;font-size:16px;color:#8e94a1">오늘 하루, 말랑이에게 편하게 털어놔요</p>
+  <button class="social" data-go="healthIntro" style="top:516px;background:#fff">
+    <img src="assets/apple.svg" style="width:20px;height:20px"><span class="sb lh nw" style="font-size:16px;color:#000">Apple로 계속하기</span>
+  </button>
+  <button class="social" data-go="healthIntro" style="top:584px;background:#fee500">
+    <img src="assets/kakao.svg" style="width:20px;height:20px"><span class="sb lh nw" style="font-size:16px;color:#191919">카카오로 계속하기</span>
+  </button>
+  <button class="social" data-go="healthIntro" style="top:652px;background:#28282c;border:1px solid rgba(255,255,255,.12)">
+    <span style="position:relative;width:20px;height:20px;flex:none"><span class="a b nw" style="left:2px;top:-1px;font-size:22px;line-height:1;color:#fff">G</span></span><span class="sb lh nw" style="font-size:16px;color:#f2f2f2">Google로 계속하기</span>
+  </button>
+  <button class="a m lh nw link" data-go="healthIntro" style="left:136px;top:720px;font-size:14px;color:#8e94a1;text-decoration:underline">이메일로 로그인</button>
+</section>
+
+<!-- 2. 건강 기록 연결 -->
+<section class="scr" id="healthIntro" data-sb="a">
+  <div class="a" style="left:16px;top:96px;width:64px;height:64px;border-radius:16px;background:#171719;overflow:hidden">
+    <div class="a" style="left:calc(50% + .9px);top:-5.53px;width:101.899px;height:101.899px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center">
+      <div style="position:relative;width:83.2px;height:83.2px;transform:rotate(-15deg);flex:none">
+        <img class="a" src="assets/malang-tilt.gif" style="inset:0;width:100%;height:100%;object-fit:cover">
+        <img class="a" src="assets/malang-tilt.gif" style="inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;opacity:.1">
+      </div>
+    </div>
+  </div>
+  <p class="a b lh" style="left:20px;top:184px;width:320px;font-size:22px;color:#f2f2f2">건강 기록을 연결할까요?</p>
+  <p class="a r lh" style="left:20px;top:229px;width:320px;font-size:16px;color:#8e94a1">연결하면 기다리지 않고<br>바로 맞춤 대화를 시작할 수 있어요</p>
+  <div class="a" style="left:16px;top:309px;width:328px;height:208px;border-radius:16px;background:#2c2e33">
+    <img class="a" src="assets/ic-sleep.svg" style="left:16px;top:28px;width:24px;height:24px">
+    <p class="a sb lh nw" style="left:56px;top:16px;font-size:16px;color:#f2f2f2">수면</p>
+    <p class="a r lh nw" style="left:56px;top:44px;font-size:14px;color:#8e94a1">얼마나, 언제 잤는지 알아봐요</p>
+    <img class="a" src="assets/ic-hrv.svg" style="left:16px;top:92px;width:24px;height:24px">
+    <p class="a sb lh nw" style="left:56px;top:80px;font-size:16px;color:#f2f2f2">심박 변이 (HRV)</p>
+    <p class="a r lh nw" style="left:56px;top:108px;font-size:14px;color:#8e94a1">긴장도를 알아봐요</p>
+    <img class="a" src="assets/ic-pulse.svg" style="left:16px;top:156px;width:24px;height:24px">
+    <p class="a sb lh nw" style="left:56px;top:144px;font-size:16px;color:#f2f2f2">심박수</p>
+    <p class="a r lh nw" style="left:56px;top:172px;font-size:14px;color:#8e94a1">몸이 얼마나 쉬고 있는지 봐요</p>
+  </div>
+  <p class="a r lh" style="left:16px;top:529px;width:328px;font-size:12px;color:#6c7382">건강 기록은 BODA 안에서만 쓰고,<br>언제든 iPhone 설정에서 끌 수 있어요</p>
+  <button class="cta" id="healthGo"><span class="m lh" style="font-size:18px">계속</span></button>
+</section>
+
+<!-- 3. 건강 접근 (iOS 시스템 시트) -->
+<section class="scr" id="healthSheet" data-sb="a" style="background:#000">
+  <div class="a" style="left:152px;top:104px;width:56px;height:56px;border-radius:14px;background:#171719;overflow:hidden">
+    <div class="a" style="left:calc(50% + .79px);top:-4.84px;width:89.161px;height:89.161px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center">
+      <div style="position:relative;width:72.8px;height:72.8px;transform:rotate(-15deg);flex:none">
+        <img class="a" src="assets/malang-tilt.gif" style="inset:0;width:100%;height:100%;object-fit:cover">
+        <img class="a" src="assets/malang-tilt.gif" style="inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;opacity:.1">
+      </div>
+    </div>
+  </div>
+  <button class="a r lh nw link" data-sheet="deny" style="left:16px;top:56px;font-size:17px;color:#0a84ff">허용 안 함</button>
+  <p class="a sb lh" style="left:0;top:56px;width:360px;text-align:center;font-size:17px;color:#fff;pointer-events:none">건강 접근</p>
+  <button class="a sb lh link" data-sheet="allow" style="left:284px;top:56px;width:60px;text-align:right;font-size:17px;color:#0a84ff">허용</button>
+  <p class="a b" style="left:0;top:170px;width:360px;text-align:center;font-size:22px;line-height:1.3;color:#fff">BODA</p>
+  <p class="a r" style="left:16px;top:207px;width:328px;text-align:center;font-size:15px;line-height:1.35;color:#8d8d93">BODA가 건강 앱에서 읽을 항목을 선택하세요.</p>
+  <button class="a" id="allOn" style="left:16px;top:252px;width:328px;height:52px;border-radius:26px;background:#1c1c1e;text-align:left">
+    <span class="a r nw" style="left:16px;top:15px;font-size:17px;line-height:1.3;color:#0a84ff">모두 켜기</span>
+  </button>
+  <p class="a r nw" style="left:32px;top:324px;font-size:13px;line-height:1.35;color:#8d8d93">BODA가 읽도록 허용</p>
+  <div class="a" style="left:16px;top:350px;width:328px;height:156px;border-radius:26px;background:#1c1c1e">
+    <img class="a" src="assets/hk-bed.png" style="left:16px;top:11.5px;width:29px;height:29px">
+    <p class="a r nw" style="left:61px;top:15px;font-size:17px;line-height:1.3;color:#fff">수면</p>
+    <div class="a" style="left:61px;top:51.5px;width:267px;height:.5px;background:rgba(84,84,88,.65)"></div>
+    <img class="a" src="assets/hk-heart.png" style="left:16px;top:63.5px;width:29px;height:29px">
+    <p class="a r nw" style="left:61px;top:67px;font-size:17px;line-height:1.3;color:#fff">심박 변이</p>
+    <div class="a" style="left:61px;top:103.5px;width:267px;height:.5px;background:rgba(84,84,88,.65)"></div>
+    <img class="a" src="assets/hk-heart.png" style="left:16px;top:115.5px;width:29px;height:29px">
+    <p class="a r nw" style="left:61px;top:119px;font-size:17px;line-height:1.3;color:#fff">심박수</p>
+    <button class="tg" style="top:12px" aria-label="수면"><i></i></button>
+    <button class="tg" style="top:64px" aria-label="심박 변이"><i></i></button>
+    <button class="tg" style="top:116px" aria-label="심박수"><i></i></button>
+  </div>
+</section>
+
+<!-- 4. 캘린더 연결 -->
+<section class="scr" id="calendar" data-sb="a">
+  <div class="a" style="left:22px;top:102px;width:50px;height:50px">
+    <img class="a" src="assets/calendar3d.png" style="inset:0;width:100%;height:100%;object-fit:cover">
+    <img class="a" src="assets/calendar3d.png" style="inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;opacity:.5">
+    <img class="a" src="assets/calendar3d.png" style="inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:lighten">
+  </div>
+  <p class="a b lh" style="left:20px;top:182px;width:320px;font-size:22px;color:#f2f2f2">캘린더도 연결할까요?</p>
+  <p class="a r lh" style="left:20px;top:227px;width:320px;font-size:16px;color:#8e94a1">일정이 있는 날엔<br>일정이 끝난 뒤에 말을 걸게요</p>
+  <div class="a" style="left:16px;top:307px;width:328px;height:208px;border-radius:16px;background:#2a2a2d;overflow:hidden">
+    <p class="a sb lh nw" style="left:56px;top:16px;font-size:16px;color:#f2f2f2">일정이 끝난 뒤에 말을 걸어요</p>
+    <p class="a r lh nw" style="left:56px;top:44px;font-size:14px;color:#8e94a1">회의나 수업 중에는 알림을 보내지 않아요</p>
+    <img class="a" src="assets/ic-busy.svg" style="left:16px;top:92px;width:24px;height:24px">
+    <p class="a sb lh nw" style="left:56px;top:80px;font-size:16px;color:#f2f2f2">바쁜 날을 알아봐요</p>
+    <p class="a r lh nw" style="left:56px;top:108px;font-size:14px;color:#8e94a1">일정이 많은 날엔 더 짧게 물어봐요</p>
+    <img class="a" src="assets/ic-title.svg" style="left:18px;top:159px;width:19.2px;height:19.2px">
+    <p class="a sb lh nw" style="left:56px;top:144px;font-size:16px;color:#f2f2f2">제목은 읽지 않아요</p>
+    <p class="a r lh nw" style="left:56px;top:172px;font-size:14px;color:#8e94a1">일정이 있는 시간만 봐요</p>
+    <img class="a" src="assets/ic-cal.svg" style="left:19.67px;top:30.83px;width:16.67px;height:17.5px">
+  </div>
+  <p class="a r lh" style="left:16px;top:527px;width:328px;font-size:12px;color:#6c7382">캘린더 연결은 언제든 iPhone 설정에서 끌 수 있어요</p>
+  <button class="cta" id="calGo"><span class="m lh" style="font-size:18px">계속</span></button>
+  <img class="a" src="assets/union.svg" style="left:40px;top:125.03px;width:14px;height:13.96px">
+</section>
+
+<!-- 5. 소개 4장 (캐러셀) -->
+<section class="scr" id="intro" data-sb="b">
+  <button class="a m lh nw link" id="skip" style="left:319.5px;top:66px;transform:translateX(-50%);font-size:14px;color:#fff;opacity:.5">건너뛰기</button>
+  <div class="prog" id="prog"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div>
+  <div class="pager" id="pager">
+    <div class="slide">
+      <div class="ttl"><p class="b lh" style="font-size:22px;color:#f2f2f2">말랑이 색으로<br>감정을 봐요</p><p class="r lh" style="font-size:16px;color:#8e94a1">대화가 끝나면 말랑이가<br>그날 느낀 감정의 색으로 물들어요.</p></div>
+      <img class="a" src="assets/onboarding1.webp" style="left:40px;top:173px;width:280px;height:280px;object-fit:cover">
+    </div>
+    <div class="slide">
+      <div class="ttl"><p class="b lh" style="font-size:22px;color:#f2f2f2">잘 때 스마트폰을<br>곁에 두세요</p><p class="r lh" style="font-size:16px;color:#8e94a1">자는 동안<br>수면 패턴을 알아봐요.</p></div>
+      <img class="a" src="assets/sleep.gif" style="left:17px;top:201px;width:327px;height:253.161px;object-fit:cover">
+    </div>
+    <div class="slide">
+      <div class="ttl"><p class="b lh" style="font-size:22px;color:#f2f2f2">언제든 속마음을<br>털어 놔요</p><p class="r lh" style="font-size:16px;color:#8e94a1">사소한 이야기도<br>편하게 들어줄게요.</p></div>
+      <img class="a" src="assets/glow-purple.svg" style="left:9px;top:132px;width:364px;height:364px">
+      <img class="a" src="assets/listen.gif" style="left:80px;top:214px;width:200px;height:200px;object-fit:cover">
+    </div>
+    <div class="slide">
+      <div class="ttl"><p class="b lh" style="font-size:22px;color:#f2f2f2">7일 뒤<br>새 말랑이를 골라 열어요</p><p class="r lh" style="font-size:16px;color:#8e94a1">고른 말랑이는<br>홈 화면에서 함께 지내요.</p></div>
+      <img class="a" src="assets/gumball.gif" style="left:50px;top:197px;width:260px;height:260px;object-fit:cover">
+    </div>
+  </div>
+  <button class="cta" id="next"><span class="sb lh nw" style="font-size:16px" id="nextTxt">다음</span></button>
+</section>
+
+<!-- 6. BODA 이름 음성 입력 -->
+<section class="scr" id="botName" data-sb="a">
+  <p class="a b lh nw" style="left:20px;top:104px;font-size:22px;color:#f2f2f2">말랑이 이름을 불러주세요</p>
+  <p class="a r lh nw" style="left:20px;top:149px;font-size:16px;color:#8e94a1">편하게 부르고 싶은 이름을 말해 주세요</p>
+  <img class="a" src="assets/glow-purple.svg" style="left:-2px;top:174px;width:364px;height:364px">
+  <div class="a malang" style="left:120px;top:284px;width:120px;height:120px">
+    <div class="mt"><div class="mb"><div class="a" style="inset:0"><img class="a" src="assets/malang-body.png" style="inset:0;width:100%;height:100%;object-fit:cover"><img class="a eyes" src="assets/malang-eyes.png" style="inset:0;width:100%;height:100%;object-fit:cover;transform-origin:51.82% 48.39%"></div><div class="a" style="inset:0;mix-blend-mode:screen;opacity:.4"><img class="a" src="assets/malang-body.png" style="inset:0;width:100%;height:100%;object-fit:cover"><img class="a eyes" src="assets/malang-eyes.png" style="inset:0;width:100%;height:100%;object-fit:cover;transform-origin:51.82% 48.39%"></div></div></div>
+  </div>
+  <div class="pill"><img src="assets/dot.svg"><span class="m lh nw" style="font-size:12px;color:#b58bff">듣는 중</span></div>
+  <div class="nm"><span class="w"><span class="tx" spellcheck="false"></span><i class="cur"></i></span></div>
+  <p class="sub r lh nw"></p>
+  <button class="a m lh nw link manual" style="left:136px;top:664px;font-size:14px;color:#8e94a1;text-decoration:underline">직접 입력할게요</button>
+  <button class="cta go"><span class="sb lh nw" style="font-size:16px">계속</span></button>
+</section>
+
+<!-- 7. 사용자 이름 음성 입력 -->
+<section class="scr" id="userName" data-sb="a">
+  <p class="a b lh nw" style="left:20px;top:104px;font-size:22px;color:#f2f2f2">뭐라고 불러드릴까요?</p>
+  <p class="a r lh nw" style="left:20px;top:149px;font-size:16px;color:#8e94a1">말랑이가 대화할 때 부를 이름이에요</p>
+  <img class="a" src="assets/glow-pink.svg" style="left:-2px;top:174px;width:364px;height:364px">
+  <div class="a malang" style="left:120px;top:284px;width:120px;height:120px">
+    <div class="mt"><div class="mb"><div class="a" style="inset:0"><img class="a" src="assets/malang-pink-body.png" style="inset:0;width:100%;height:100%;object-fit:cover"><img class="a eyes" src="assets/malang-pink-eyes.png" style="inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50.3% 53.12%"></div><div class="a" style="inset:0;mix-blend-mode:screen;opacity:.6"><img class="a" src="assets/malang-pink-body.png" style="inset:0;width:100%;height:100%;object-fit:cover"><img class="a eyes" src="assets/malang-pink-eyes.png" style="inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50.3% 53.12%"></div></div></div>
+  </div>
+  <div class="pill"><img src="assets/dot.svg"><span class="m lh nw" style="font-size:12px;color:#b58bff">듣는 중</span></div>
+  <div class="nm"><span class="w"><span class="tx" spellcheck="false"></span><i class="cur"></i></span></div>
+  <p class="sub r lh nw"></p>
+  <button class="a m lh nw link manual" style="left:136px;top:664px;font-size:14px;color:#8e94a1;text-decoration:underline">직접 입력할게요</button>
+  <button class="cta go"><span class="sb lh nw" style="font-size:16px">계속</span></button>
+</section>
+
+
+<!-- 8. 홈 -->
+<section class="scr" id="home" data-sb="b" style="background:linear-gradient(#222327 14.038%,#18181c)">
+  <img class="a" src="assets/home-bg.svg" style="left:-260px;top:-150px;width:880px;height:1000px">
+  <p class="a b lh nw" style="left:20px;top:112px;font-size:22px;color:#fff"><span id="homeName">고은</span>님<br><span id="homeLine">오늘 결과, 너무 신경 쓰지 말아요</span></p>
+  <canvas class="a jelly" id="homeJelly" style="left:0;top:180px;width:360px;height:460px;filter:drop-shadow(0 40px 80px rgba(0,0,0,.3))"></canvas>
+  <div class="a" style="left:16px;top:60px;width:328px;display:flex;align-items:center;justify-content:space-between">
+    <img src="assets/logo.svg" style="width:67.284px;height:18px">
+    <div style="display:flex;gap:12px;align-items:center">
+      <button class="a-ic" id="moreBtn" aria-label="말랑이 설정"><img src="assets/dots.svg" style="position:absolute;inset:12.5%;width:75%;height:75%"></button>
+      <button class="a-ic" id="bellBtn" aria-label="알림"><img src="assets/bell.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"><img id="bellBadge" src="assets/badge.svg" style="position:absolute;left:20px;top:4px;width:8px;height:8px;transition:opacity .3s,transform .3s"></button>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <div class="tabin">
+      <button class="tab on"><img src="assets/tab-home.svg"><span>홈</span></button>
+      <button class="tab" data-tab="voice"><img src="assets/tab-chat.svg"><span>대화하기</span></button>
+      <button class="tab" data-tab="trend"><img src="assets/tab-trend.svg"><span>트렌드</span></button>
+      <button class="tab" data-tab="my"><img src="assets/tab-my.svg"><span>마이페이지</span></button>
+    </div>
+  </nav>
+</section>
+
+<!-- 9. 말랑이 설정 -->
+<section class="scr" id="settings" data-sb="b" style="background:linear-gradient(#222327 14.038%,#131316)">
+  <img class="a" src="assets/ground.svg" style="left:-6px;top:435px;width:373px;height:180px">
+  <canvas class="a jelly" id="setJelly" style="left:0;top:192px;width:360px;height:400px"></canvas>
+  <div class="thumbs" id="thumbs"><div>
+    <button class="th sel" data-ch="round" aria-label="동그라미 말랑이"><span class="a f" style="left:12px;top:2px;width:68px;height:68px"><img class="a" src="assets/malang-thumb.png" style="inset:0;width:100%;height:100%"><img class="a" src="assets/malang-thumb.png" style="inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.8"></span></button>
+    <button class="th" data-ch="rabbit" aria-label="토끼 말랑이"><span class="a f" style="left:16px;top:6px;width:64px;height:64px"><img class="a" src="assets/ch-rabbit-th.png" style="inset:0;width:100%;height:100%"></span></button>
+    <button class="th" data-ch="flower" aria-label="꽃 말랑이"><span class="a f" style="left:8px;top:-2px;width:80px;height:80px"><img class="a" src="assets/ch-flower-th.png" style="inset:0;width:100%;height:100%"></span></button>
+    <button class="th" data-ch="bowl" aria-label="반구 말랑이"><span class="a f" style="left:12px;top:2px;width:72px;height:72px"><img class="a" src="assets/ch-bowl-th.png" style="inset:0;width:100%;height:100%"></span></button>
+    <button class="th" data-ch="gem" aria-label="보석 말랑이"><span class="a f" style="left:14px;top:4px;width:68px;height:68px"><img class="a" src="assets/ch-gem-th.png" style="inset:0;width:100%;height:100%"></span></button>
+    <button class="th" data-ch="star" aria-label="별 말랑이"><span class="a f" style="left:12px;top:2px;width:72px;height:72px"><img class="a" src="assets/ch-star-th.png" style="inset:0;width:100%;height:100%"></span></button>
+    <button class="th" data-ch="cone" aria-label="콘 말랑이"><span class="a f" style="left:14px;top:4px;width:68px;height:68px"><img class="a" src="assets/ch-cone-th.png" style="inset:0;width:100%;height:100%"></span></button>
+    <button class="th" id="addBtn" aria-label="말랑이 콜렉션"><img class="a" src="assets/plus.svg" style="left:38px;top:28px;width:20px;height:20px"></button>
+  </div></div>
+  <div class="a" style="left:20px;top:570px;width:320px;display:flex;flex-direction:column;gap:4px">
+    <p class="m lh" style="padding:0 4px;font-size:14px;color:#f1f1f4">말랑함</p>
+    <div class="track" id="track">
+      <img class="a" src="assets/stop.svg" style="left:11px;top:11px;width:16px;height:16px">
+      <img class="a" src="assets/stop.svg" style="left:151px;top:11px;width:16px;height:16px">
+      <img class="a" src="assets/stop.svg" style="left:291px;top:11px;width:16px;height:16px">
+      <div class="knob" id="knob"><img src="assets/knob.svg" style="position:absolute;left:-8px;top:-4px;width:56px;height:56px"></div>
+    </div>
+    <div class="m lh nw" style="display:flex;justify-content:space-between;padding:0 4px;font-size:14px;color:#6c7382"><span>낮음</span><span>보통</span><span>높음</span></div>
+  </div>
+  <button class="cta" id="saveBtn" style="top:707px;height:57px;border:1px solid #8228ff"><span class="m lh" style="font-size:18px">저장</span></button>
+  <div class="a" style="left:0;top:0;width:360px;height:108px;background:#222327"></div>
+  <p class="a m lh" style="left:96px;top:61px;width:168px;text-align:center;font-size:20px;color:#fafafb">말랑이 설정</p>
+  <button class="a-ic a" id="setBack" style="left:16px;top:60px" aria-label="뒤로"><img src="assets/chevron.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"></button>
+</section>
+
+<!-- 10. 말랑이 콜렉션 (모달) -->
+<section class="scr" id="collection" data-sb="b" style="background:linear-gradient(#222327 14.038%,#131316)">
+  <div class="a" style="left:0;top:0;width:360px;height:108px;background:#222327"></div>
+  <p class="a m lh" style="left:96px;top:61px;width:168px;text-align:center;font-size:20px;color:#fafafb">말랑이 콜렉션</p>
+  <button class="a-ic a" id="colClose" style="left:312px;top:60px" aria-label="닫기"><img src="assets/close.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"></button>
+  <div class="a" id="colGrid" style="left:16px;top:112px;width:328px;height:668px;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:162px 162px;gap:4px;align-content:start;padding-bottom:24px"></div>
+</section>
+
+<!-- 11. 알림 -->
+<section class="scr" id="noti" data-sb="c" style="background:linear-gradient(#222327,#18181c)">
+  <div class="sc" id="notiScroll"><div style="padding:16px;display:flex;flex-direction:column;gap:24px">
+    <div class="chips" id="chips"><button class="chip on" data-f="all">전체</button><button class="chip" data-f="talk">대화</button><button class="chip" data-f="log">기록</button><button class="chip" data-f="news">소식</button></div>
+    <div id="notiList" style="display:flex;flex-direction:column;gap:24px"></div>
+  </div></div>
+  <div class="nbar"><p class="a m lh" style="left:96px;top:17px;width:168px;text-align:center;font-size:20px;color:#fafafb">알림</p>
+    <button class="a-ic a" data-back style="left:16px;top:16px" aria-label="뒤로"><img src="assets/chevron.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"></button><button class="a" id="gearBtn" style="left:300px;top:10px;width:44px;height:44px" aria-label="알림 설정"><img src="assets/gear.svg" style="position:absolute;left:12px;top:11px;width:20px;height:22px"></button></div>
+</section>
+
+<!-- 12. 알림 설정 -->
+<section class="scr" id="notiSet" data-sb="c" style="background:linear-gradient(#222327,#18181c)">
+  <div class="sc"><div style="padding:16px;display:flex;flex-direction:column;gap:24px" id="setList"></div></div>
+  <div class="nbar"><p class="a m lh" style="left:96px;top:17px;width:168px;text-align:center;font-size:20px;color:#fafafb">알림 설정</p>
+    <button class="a-ic a" data-back style="left:16px;top:16px" aria-label="뒤로"><img src="assets/chevron.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"></button></div>
+</section>
+
+<!-- 13. 알림 방식 선택 (디자인 없음: 알림 설정 카드 스타일로 구성) -->
+<section class="scr" id="notiPick" data-sb="c" style="background:linear-gradient(#222327,#18181c)">
+  <div class="sc"><div style="padding:16px;display:flex;flex-direction:column;gap:8px">
+    <div class="grp" id="pickList"></div>
+    <p class="m lh" style="font-size:14px;color:#6c7382" id="pickNote"></p>
+  </div></div>
+  <div class="nbar"><p class="a m lh" style="left:96px;top:17px;width:168px;text-align:center;font-size:20px;color:#fafafb"><span id="pickTitle"></span></p>
+    <button class="a-ic a" data-back style="left:16px;top:16px" aria-label="뒤로"><img src="assets/chevron.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"></button></div>
+</section>
+
+<!-- 11. 대화하기 (음성) -->
+<section class="scr" id="voice" data-sb="c">
+  <div class="a vbg" style="left:0;top:0;width:360px;height:780px;overflow:hidden;background:#0b060c">
+    <img class="a hv" data-h="79" src="assets/v-envelope.svg" style="left:-260px;top:-150px;width:880px;height:1000px">
+    <img class="a hv orb o1" data-h="34" src="assets/v-pink.svg" style="left:75px;top:90px;width:400px;height:400px">
+    <img class="a hv orb o2" data-h="80" src="assets/v-violet.svg" style="left:-82px;top:179px;width:430px;height:430px">
+    <img class="a hv orb o3" data-h="34" src="assets/v-blush.svg" style="left:-48px;top:6px;width:360px;height:360px">
+    <img class="a hv core" data-h="34" src="assets/v-core.svg" style="left:5px;top:115px;width:350px;height:350px">
+    <div class="a vig"></div>
+  </div>
+  <canvas class="a jelly" id="voiceJelly" style="left:0;top:100px;width:360px;height:420px"></canvas>
+  <p class="a m lh" id="vState" style="left:0;top:468px;width:360px;text-align:center;font-size:14px;color:rgba(255,255,255,.5)">듣는 중</p>
+  <p class="a m" id="vCap" hidden aria-hidden="true" style="display:none;left:32px;top:500px;width:296px;text-align:center;font-size:16px;line-height:1.5;color:rgba(255,255,255,.78);word-break:keep-all"></p>
+  <div class="a" id="vSig" style="left:16px;top:104px;width:328px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none">
+    <div class="sig" id="sigV"><img src="assets/my-voice.svg"><span>목소리 톤이 평소보다 낮아요</span></div>
+    <div class="sig" id="sigF"><img src="assets/my-name.svg"><span>표정이 조금 지쳐 보여요</span></div>
+  </div>
+  <p class="a r" id="vPriv" style="left:0;top:584px;width:360px;text-align:center;font-size:12px;line-height:1.5;color:rgba(255,255,255,.38);opacity:0;transition:opacity .4s">표정과 목소리는 대화 중에만 읽고 저장하지 않아요</p>
+  <button class="a" id="toText" style="left:84px;top:612px"><img src="assets/heart-message.svg" style="width:22px;height:22px"><span class="m lh">텍스트로 이야기하기</span></button>
+  <div class="a" style="left:16px;top:60px;width:328px;display:flex;align-items:center;justify-content:space-between">
+    <p class="sb" style="font-size:20px;line-height:1.4;color:#f2f2f2">대화하기</p>
+    <div style="display:flex;gap:12px;align-items:center">
+      <button class="a-ic" data-go="settings" aria-label="말랑이 설정"><img src="assets/dots.svg" style="position:absolute;inset:12.5%;width:75%;height:75%"></button>
+      <button class="a-ic" data-go="noti" aria-label="알림"><img src="assets/bell.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"><img src="assets/badge.svg" class="vBadge" style="position:absolute;left:20px;top:4px;width:8px;height:8px"></button>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <div class="tabin">
+      <button class="tab" data-tab="home"><img src="assets/tab-home-off.svg"><span>홈</span></button>
+      <button class="tab on"><img src="assets/tab-chat-on.svg"><span>대화하기</span></button>
+      <button class="tab" data-tab="trend"><img src="assets/tab-trend.svg"><span>트렌드</span></button>
+      <button class="tab" data-tab="my"><img src="assets/tab-my.svg"><span>마이페이지</span></button>
+    </div>
+  </nav>
+</section>
+
+<!-- 12. 오늘의 대화 (텍스트) -->
+<section class="scr" id="chat" data-sb="c" style="background:linear-gradient(#222327 14.038%,#18181c)">
+  <div class="a" id="chatList"></div>
+  <div class="a" id="comp" role="textbox" aria-label="메시지 입력"><span id="compTx" class="ph">메시지 입력</span><button id="sendBtn" aria-label="보내기" disabled><img src="assets/send.svg"></button></div>
+  <div class="a" style="left:0;top:0;width:360px;height:108px;background:#222327"></div>
+  <p class="a m lh" style="left:56px;top:60px;width:248px;text-align:center;font-size:20px;color:#fafafb;line-height:32px">오늘의 대화</p>
+  <button class="a-ic a" data-back style="position:absolute;left:16px;top:60px" aria-label="뒤로"><img src="assets/chat-back.svg" style="position:absolute;inset:0;width:32px;height:32px"></button>
+  <button class="a-ic a" data-go="noti" style="position:absolute;left:312px;top:60px" aria-label="알림"><img src="assets/bell.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"><img src="assets/badge.svg" class="vBadge" style="position:absolute;left:20px;top:4px;width:8px;height:8px"></button>
+</section>
+
+<!-- 13. 오늘의 스톤 (캡슐) -->
+<section class="scr" id="capsule" data-sb="c">
+  <div class="a vbg red" style="left:0;top:0;width:360px;height:780px;overflow:hidden;background:#0b060c">
+    <img class="a hv" data-h="79" src="assets/v-envelope.svg" style="left:-260px;top:-150px;width:880px;height:1000px">
+    <img class="a hv orb o1" data-h="34" src="assets/v-pink.svg" style="left:75px;top:90px;width:400px;height:400px">
+    <img class="a hv orb o2" data-h="80" src="assets/v-violet.svg" style="left:-82px;top:179px;width:430px;height:430px">
+    <img class="a hv orb o3" data-h="34" src="assets/v-blush.svg" style="left:-48px;top:6px;width:360px;height:360px">
+    <img class="a hv core" data-h="34" src="assets/v-core.svg" style="left:5px;top:115px;width:350px;height:350px">
+    <div class="a vig"></div>
+  </div>
+  <img class="a" src="assets/halo.svg" style="left:50px;top:104px;width:260px;height:260px">
+  <img class="a" src="assets/halo-outer.png" style="left:30px;top:84px;width:300px;height:300px">
+  <div class="a" id="capFlash" style="left:0;top:0;width:360px;height:780px;background:radial-gradient(circle at 180px 234px,rgba(255,237,250,.95),rgba(255,237,250,.35) 160px,rgba(255,237,250,0) 420px);opacity:0;pointer-events:none;z-index:3"></div>
+  <div class="a" id="capRing" style="left:130px;top:184px;width:100px;height:100px;border-radius:50%;border:2px solid rgba(255,237,250,.8);opacity:0;pointer-events:none"></div>
+  <div class="a" id="capBurst" style="left:180px;top:234px;width:0;height:0"></div>
+  <div class="a" id="capBox" style="left:80px;top:134px;width:200px;height:200px">
+    <div class="a" id="capImg" style="inset:0;filter:drop-shadow(0 40px 80px #441f70)"></div>
+    <canvas class="a jelly" id="capJelly" style="left:-50px;top:-50px;width:300px;height:300px;opacity:0"></canvas>
+    <div class="a" id="capGlow"></div>
+  </div>
+  <img class="a spk s1" src="assets/spark-a.svg" style="left:262px;top:128px;width:16px;height:16px;opacity:.9">
+  <img class="a spk s2" src="assets/spark-b.svg" style="left:70px;top:178px;width:10px;height:10px;opacity:.6">
+  <img class="a" src="assets/spark-c.svg" style="left:276px;top:300px;width:10px;height:10px">
+  <img class="a spk s3" src="assets/spark-d.svg" style="left:92px;top:318px;width:14px;height:14px">
+  <div class="a capTx" style="left:0;top:367px;width:360px;display:flex;justify-content:center"><div class="emo" style="background:rgba(110,168,255,.18);border-color:rgba(110,168,255,.45);color:#cfe0ff"><i style="width:8px;height:8px;border-radius:50%;background:#6ea8ff;flex:none"></i><span class="sb lh" id="capEmo">속상함</span></div></div>
+  <p class="a b lh capTx" style="left:16px;top:404px;width:328px;text-align:center;font-size:22px;color:#f2f2f2">오늘의 스톤이 생겼어요</p>
+  <p class="a lh capTx" id="capDesc" style="left:16px;top:443px;width:328px;text-align:center;font-size:16px;font-weight:400;color:rgba(242,242,242,.8)">많이 기다린 결과라 속상했지만<br>2주 동안 쏟은 마음을 담았어요</p>
+  <div class="a capTx sumCard" style="left:16px;top:511px;width:328px">
+    <div class="sr"><span class="m">오늘 나눈 대화</span><span>2번</span></div>
+    <i></i>
+    <div class="sr"><span class="m">주된 감정</span><span id="capEmo2">속상함</span></div>
+    <i></i>
+    <div class="sr"><span class="m">함께 맞춘 감정</span><span id="capFix">BODA가 읽은 그대로</span></div>
+  </div>
+  <button class="cta capTx" id="capOk" style="border:1px solid #8228ff"><span class="m lh" style="font-size:18px">확인</span></button>
+</section>
+
+<!-- 14. 트렌드 (일간) -->
+<section class="scr" id="trend" data-sb="b" style="background:linear-gradient(#18181c,#1e1e23)">
+  <div class="a" id="trScroll" style="left:0;top:236px;width:360px;height:544px;overflow-y:auto;scrollbar-width:none;background:#222327">
+    <div style="padding:0 16px 132px;display:flex;flex-direction:column;align-items:center">
+      <div class="trv on" id="trDay">
+        <div style="display:flex;flex-direction:column;gap:16px;width:328px">
+          <div class="tr-emo">
+            <p style="font-size:14px;color:#8e94a1;font-weight:500;line-height:1.5">오늘의 감정</p>
+            <div style="width:112px;height:112px;position:relative" id="trMalBox"></div>
+            <p class="b" id="trEmo" style="font-size:22px;line-height:1.4;color:#f2f2f2"></p>
+            <p id="trDesc" style="font-size:14px;line-height:1.5;color:#8e94a1;text-align:center"></p>
+            <div class="tr-bar" id="trBar"></div>
+          </div>
+          <div class="tr-card tr-num">
+            <div><p class="k">수면</p><p class="v"><b>6</b><s>시간</s><b> 40</b><s>분</s></p><p class="d">평소보다 10분 짧아요</p></div>
+            <div><p class="k">대화</p><p class="v"><b id="trTalkN">3</b><s>번</s></p><p class="d" id="trTalkD"></p></div>
+          </div>
+          <div class="tr-sec"><div class="tr-h"><span>수면</span></div><div class="tr-card"><div class="tr-hd"><img src="assets/t-sleep.svg"><span>수면 브리핑</span></div><p class="tr-body">6시간 40분 잤어요</p><i class="tr-div"></i><p class="tr-foot">이번 주 평균보다 10분 덜 잤어요</p></div><div class="tr-card"><div class="tr-hd"><img src="assets/t-rhythm.svg"><span>수면 리듬</span></div><p class="tr-body">오전 00:40에 잠들어 7:20에 일어났어요</p></div></div>
+          <div class="tr-sec"><div class="tr-h"><span>생활</span></div><div class="tr-card"><div class="tr-hd"><img src="assets/t-tension.svg"><span>시간대별 감정과 긴장도</span></div><p class="tr-body" id="trTenTx"></p><div class="tr-chart" id="trChart"></div></div><div class="tr-card"><div class="tr-hd"><img src="assets/t-reco.svg"><span>오늘의 추천</span></div><p class="tr-body" id="trReco"></p><i class="tr-div"></i><p class="tr-foot" id="trRecoF"></p></div></div>
+          <div class="tr-sec"><div class="tr-h"><span>대화</span></div><button class="tr-card" id="trChat" style="text-align:left"><div class="tr-hd"><img src="assets/t-msg.svg"><span>오늘 나눈 대화</span></div><p class="tr-body" id="trChatN"></p><i class="tr-div"></i><p class="tr-foot">대화 다시 보기 &gt;</p></button></div>
+        </div>
+      </div>
+      <div class="trv" id="trWeek">
+        <div class="tr-sec"><div class="tr-h"><span>감정</span></div>
+          <div class="tr-cal"><div class="tr-wd" id="twHead"></div><div class="tr-wd" id="twStones"></div></div>
+          <div class="tr-card" style="gap:4px"><div class="tr-hd" style="margin:0"><img src="assets/t-emo.svg"><span>이번 주 감정 브리핑</span></div><p class="tr-body" id="twBrief"></p></div>
+        </div>
+        <div class="tr-sec"><div class="tr-h"><span>수면</span></div>
+          <div class="tr-card"><div class="tr-hd"><img src="assets/t-sleep.svg"><span>수면 브리핑</span></div><p class="tr-body">하루 평균 6시간 50분 수면 했어요</p><i class="tr-div"></i><p class="tr-foot">지난주보다 하루 2시간 덜 잤어요</p></div>
+          <div class="tr-card" style="gap:20px"><div class="tr-hd2"><div class="tr-hd"><img src="assets/t-rhythm.svg"><span>수면 리듬</span></div><p class="tr-body">화요일에 가장 늦게 잠들었어요</p></div><div class="tr-rhy" id="twRhy"></div></div>
+        </div>
+        <div class="tr-sec"><div class="tr-h"><span>생활</span></div>
+          <div class="tr-card" style="gap:20px"><div class="tr-hd2"><div class="tr-hd"><img src="assets/t-tension.svg"><span>긴장도</span></div><p class="tr-body" id="twTenTx"></p></div><div class="tr-chart" id="twChart" style="margin-top:0"></div></div>
+          <div class="tr-card"><div class="tr-hd2"><div class="tr-hd"><img src="assets/t-reco.svg"><span>이번 주 추천</span></div><p class="tr-body" id="twReco"></p></div><i class="tr-div"></i><p class="tr-foot" id="twRecoF"></p></div>
+        </div>
+      </div>
+      <div class="trv" id="trMonth">
+        <div class="tr-sec"><div class="tr-h"><span>감정</span></div>
+          <div class="tr-cal" style="gap:6px" id="tmCal"></div>
+          <div class="tr-card"><div class="tr-hd2"><div class="tr-hd"><img src="assets/t-emo.svg"><span>이번 달 감정 브리핑</span></div><p class="tr-body" id="tmBrief"></p></div><i class="tr-div"></i><p class="tr-foot" id="tmBriefF"></p></div>
+        </div>
+        <div class="tr-sec"><div class="tr-h"><span>수면</span></div>
+          <div class="tr-card"><div class="tr-hd"><img src="assets/t-sleep.svg"><span>수면 브리핑</span></div><p class="tr-body">하루 평균 6시간 40분 수면 했어요</p><i class="tr-div"></i><p class="tr-foot">지난달보다 하루 20분 덜 잤어요</p></div>
+          <div class="tr-card" style="gap:20px"><div class="tr-hd2"><div class="tr-hd"><img src="assets/t-rhythm.svg"><span>수면 리듬</span></div><p class="tr-body">3주차에 가장 늦게 잠들었어요</p></div><div class="tr-rhy" id="tmRhy"></div></div>
+        </div>
+        <div class="tr-sec"><div class="tr-h"><span>생활</span></div>
+          <div class="tr-card" style="gap:20px"><div class="tr-hd2"><div class="tr-hd"><img src="assets/t-tension.svg"><span>긴장도</span></div><p class="tr-body" id="tmTenTx"></p></div><div class="tr-chart" id="tmChart" style="margin-top:0"></div></div>
+          <div class="tr-card"><div class="tr-hd2"><div class="tr-hd"><img src="assets/t-reco.svg"><span>이번 달 추천</span></div><p class="tr-body" id="tmReco"></p></div><i class="tr-div"></i><p class="tr-foot" id="tmRecoF"></p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="a" style="left:0;top:0;width:360px;height:236px;background:#222327"></div>
+  <div class="a" style="left:16px;top:124px;width:328px;display:flex;flex-direction:column;align-items:center;gap:24px">
+    <div class="seg" role="tablist" id="trSeg"><button class="on" role="tab" aria-selected="true" data-v="trDay">일간</button><button role="tab" aria-selected="false" data-v="trWeek">주간</button><button role="tab" aria-selected="false" data-v="trMonth">월간</button></div>
+    <div class="tr-date"><img src="assets/t-chev-l.svg"><span id="trDateTx">12.16 (수)</span><img src="assets/t-chev-r.svg" style="opacity:.35"></div>
+  </div>
+  <div class="a" style="left:0;top:0;width:360px;height:108px;background:#222327"></div>
+  <div class="a" style="left:16px;top:60px;width:328px;display:flex;align-items:center;justify-content:space-between">
+    <p class="sb" style="font-size:20px;line-height:1.4;color:#d9d9e1">트렌드</p>
+    <button class="a-ic" data-go="noti" aria-label="알림"><img src="assets/bell.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"><img src="assets/badge.svg" class="vBadge" style="position:absolute;left:20px;top:4px;width:8px;height:8px"></button>
+  </div>
+  <nav class="tabbar">
+    <div class="tabin">
+      <button class="tab" data-tab="home"><img src="assets/tab-home-off.svg"><span>홈</span></button>
+      <button class="tab" data-tab="voice"><img src="assets/tab-chat.svg"><span>대화하기</span></button>
+      <button class="tab on"><img src="assets/tab-trend-on.svg"><span>트렌드</span></button>
+      <button class="tab" data-tab="my"><img src="assets/tab-my.svg"><span>마이페이지</span></button>
+    </div>
+  </nav>
+</section>
+
+<section class="scr" id="my" data-sb="b" style="background:linear-gradient(#222327 14.038%,#18181c)">
+  <div class="a" id="myScroll" style="left:0;top:0;width:360px;height:780px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none">
+    <div style="position:relative;width:360px;height:1974px">
+      <img class="a" src="assets/my-glow.svg" style="left:-70px;top:20px;width:500px;height:400px">
+      <div class="a" id="myHero" style="left:124px;top:116px;width:112px;height:112px"></div>
+      <p class="a b" style="left:0;top:240px;width:360px;text-align:center;font-size:22px;line-height:1.4;color:#f2f2f2"><span id="myUser">고은</span>님</p>
+      <p class="a" style="left:0;top:272px;width:360px;text-align:center;font-size:14px;line-height:1.5;font-weight:400;color:#8e94a1">BODA와 함께한 지 10일째</p>
+      <button class="a mpill" style="left:140px;top:306px">프로필 편집</button>
+      <div class="mcard" style="top:362px;height:116px">
+        <img src="assets/my-stamp.svg" style="position:absolute;left:69px;top:19px;width:24px;height:24px">
+        <p class="mst" style="left:29px;top:51px">출석 도장</p><p class="msv" style="left:29px;top:71px">5일 연속</p>
+        <i style="position:absolute;left:163px;top:33px;width:1px;height:48px;background:rgba(255,255,255,.08)"></i>
+        <button id="myCol" style="position:absolute;left:164px;top:0;width:164px;height:116px">
+          <span style="position:absolute;left:70px;top:19px;width:24px;height:24px;filter:drop-shadow(0 15px 30px rgba(24,24,28,.5))"><img src="assets/my-col.png" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/my-col.png" style="position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.4"></span>
+          <span class="mst" style="left:30px;top:51px">말랑이 컬렉션</span><span class="msv" style="left:30px;top:71px"><span id="myColN">7</span>종</span>
+        </button>
+      </div>
+      <div class="mcard" style="top:494px;height:96px">
+        <div id="myNowImg" style="position:absolute;left:16px;top:15px;width:64px;height:64px"></div>
+        <p style="position:absolute;left:91px;top:25px;font-size:12px;line-height:1.5;font-weight:500;color:#8e94a1;white-space:nowrap">지금 함께하는 말랑이</p>
+        <p class="sb" id="myNowName" style="position:absolute;left:91px;top:45px;font-size:16px;line-height:1.5;color:#f2f2f2;white-space:nowrap">보다</p>
+        <button id="mySwap" style="position:absolute;left:251px;top:31px;width:60px;height:32px;border-radius:16px;background:rgba(141,67,243,.9);font-size:12px;line-height:1.5;font-weight:600;color:#fff">바꾸기</button>
+      </div>
+<p class="mh" style="top:614px;left:32px">BODA와 대화</p><div class="mcard" style="top:643px;height:112px"><button class="mr" style="top:0px;height:56px"><img src="assets/my-name.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">부르는 이름</span><span class="mv" style="color:#8e94a1"><span id="myCall">고은</span>님</span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button><i class="md" style="top:54px;left:53px;width:274px"></i><button class="mr" style="top:56px;height:56px"><img src="assets/my-voice.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">BODA 목소리</span><span class="mv" style="color:#8e94a1">차분한</span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button></div>
+      <p class="a" style="left:32px;top:762px;width:296px;font-size:14px;line-height:1.5;font-weight:400;color:#6c7382">말투는 해요체로 고정이에요</p>
+<p class="mh" style="top:807px;left:32px">알림</p><div class="mcard" style="top:836px;height:68px"><button class="mr" data-go="notiSet" style="top:0px;height:68px"><img src="assets/my-bell.svg" style="left:17px;top:23px;width:24px;height:24px"><span class="ml" style="left:53px;top:11px">알림 설정</span><span class="ms" style="left:53px;top:35px">대화 제안, 오늘의 대화, 수면 알림 등</span><img class="mc" src="assets/my-chev.svg" style="top:26px"></button></div><p class="mh" style="top:927px;left:32px">위젯</p><div class="mcard" style="top:956px;height:68px"><button class="mr" style="top:0px;height:68px"><img src="assets/my-widget.svg" style="left:17px;top:21px;width:24px;height:24px"><span class="ml" style="left:53px;top:11px">위젯 설정</span><span class="ms" style="left:53px;top:35px">잠금화면, 홈 화면에 말랑이 놓기</span><img class="mc" src="assets/my-chev.svg" style="top:26px"></button></div><p class="mh" style="top:1047px;left:32px">연결</p><div class="mcard" style="top:1076px;height:168px"><button class="mr" style="top:0px;height:56px"><img src="assets/ic-title.svg" style="left:19px;top:18px;width:19.2px;height:19.2px"><span class="ml" style="left:53px;top:15px">건강 앱</span><span class="mv" style="color:#30d158">연결됨</span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button><i class="md" style="top:54px;left:53px;width:274px"></i><button class="mr" style="top:56px;height:56px"><img src="assets/my-watch.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">Apple Watch</span><span class="mv" style="color:#30d158">연결됨</span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button><i class="md" style="top:110px;left:53px;width:274px"></i><button class="mr" style="top:112px;height:56px"><img src="assets/my-cal.svg" style="left:17px;top:15px;width:19.2px;height:19.2px"><span class="ml" style="left:53px;top:15px">캘린더</span><span class="mv" style="color:#8e94a1">Apple 캘린더</span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button></div><p class="mh" style="top:1267px;left:32px">생활 패턴</p><div class="mcard" style="top:1296px;height:112px"><button class="mr" style="top:0px;height:56px"><img src="assets/my-moon.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">평소 잘 시간</span><span class="mv" style="color:#8e94a1">오전 00:30</span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button><i class="md" style="top:54px;left:53px;width:274px"></i><button class="mr" style="top:56px;height:56px"><img src="assets/my-moon.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">평소 일어나는 시간</span><span class="mv" style="color:#8e94a1">오전 7:30</span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button></div>
+      <p class="a" style="left:32px;top:1415px;width:296px;font-size:14px;line-height:1.5;font-weight:400;color:#6c7382">수면 기록으로 계산했어요. 직접 바꾸면 그 시간을 기준으로 알림을 보내요</p>
+<p class="mh" style="top:1481px;left:32px">개인정보</p><div class="mcard" style="top:1510px;height:180px;border-color:#39393d"><button class="mr" style="top:0px;height:66px"><img src="assets/ic-busy.svg" style="left:17px;top:21px;width:24px;height:24px"><span class="ml" style="left:53px;top:11px">내 데이터 관리</span><span class="ms" style="left:53px;top:35px">대화 기록, 건강 기록 사용 내역</span><img class="mc" src="assets/my-chev.svg" style="top:26px"></button><i class="md" style="top:66px;left:53px;width:274px"></i><button class="mr" style="top:67px;height:55px"><span class="ml" style="left:19px;top:15px">개인정보 처리방침</span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button><i class="md" style="top:122px;left:19px;width:308px"></i><button class="mr" style="top:123px;height:57px"><span class="ml" style="left:19px;top:15px">이용약관</span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button></div><p class="mh" style="top:1713px;left:32px">도움</p><div class="mcard" style="top:1742px;height:112px"><button class="mr" style="top:0px;height:56px"><span class="ml" style="left:19px;top:15px">문의하기</span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button><i class="md" style="top:54px;left:19px;width:308px"></i><div class="mr" style="top:56px;height:56px"><span class="ml" style="left:19px;top:15px">앱 버전</span><span class="mv" style="right:22px">1.0.0</span></div></div>
+    </div>
+  </div>
+  <div class="a" id="myHd" style="left:0;top:0;width:360px;height:108px"></div>
+  <div class="a" style="left:16px;top:60px;width:328px;display:flex;align-items:center;justify-content:space-between">
+    <p class="sb" style="font-size:20px;line-height:1.4;color:#f2f2f2">마이페이지</p>
+    <div style="display:flex;gap:12px;align-items:center">
+      <button class="a-ic" aria-label="설정"><img src="assets/my-gear.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"></button>
+      <button class="a-ic" data-go="noti" aria-label="알림"><img src="assets/bell.svg" style="position:absolute;left:4px;top:4px;width:24px;height:24px"><img src="assets/badge.svg" class="vBadge" style="position:absolute;left:20px;top:4px;width:8px;height:8px"></button>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <div class="tabin">
+      <button class="tab" data-tab="home"><img src="assets/tab-home-off.svg"><span>홈</span></button>
+      <button class="tab" data-tab="voice"><img src="assets/tab-chat.svg"><span>대화하기</span></button>
+      <button class="tab" data-tab="trend"><img src="assets/tab-trend.svg"><span>트렌드</span></button>
+      <button class="tab on"><img src="assets/tab-my-on.svg"><span>마이페이지</span></button>
+    </div>
+  </nav>
+</section>
+
+<section class="scr" id="myMal" data-sb="b" style="background:linear-gradient(#222327 14.038%,#18181c)">
+  <img class="a" src="assets/my-glow.svg" style="left:-70px;top:20px;width:500px;height:400px">
+  <div class="a" id="mmScroll" style="left:0;top:108px;width:360px;height:672px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none">
+    <div style="position:relative;width:360px;height:740px">
+      <div class="a" id="mmHero" style="left:110px;top:10px;width:140px;height:140px"></div>
+      <p class="a b" id="mmName" style="left:0;top:172px;width:360px;text-align:center;font-size:22px;line-height:1.5;color:#f2f2f2">보다</p>
+      <p class="a" style="left:0;top:209px;width:360px;text-align:center;font-size:14px;line-height:1.5;font-weight:400;color:#d9d9e1">12월 7일에 처음 만났어요</p>
+      <p class="mh" style="top:248px;left:20px">정보</p>
+      <div class="mcard" style="top:277px;height:112px"><button class="mr" style="top:0px;height:56px"><img src="assets/my-name.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">이름</span><span class="mv" style="color:#8e94a1"><span id="mmSpec">기본 말랑이</span></span><img class="mc" src="assets/my-chev.svg" style="top:20px"></button><i class="md" style="top:54px;left:27px;width:274px"></i><div class="mr" style="top:56px;height:56px"><img src="assets/my-met.svg" style="left:17px;top:15px;width:24px;height:24px"><span class="ml" style="left:53px;top:15px">만난 날</span><span class="mv" style="right:20px">12월 7일</span></div></div>
+      <p class="a" style="left:20px;top:396px;width:320px;font-size:14px;line-height:1.5;font-weight:400;color:#8e94a1">바꾼 이름은 홈과 대화하기 화면에도 보여요</p>
+      <button class="mcard mr2" data-go="settings" style="top:433px;height:68px;text-align:left">
+        <div id="mmSetImg" style="position:absolute;left:16px;top:13px;width:40px;height:40px"></div>
+        <span class="ml" style="left:67px;top:11px;color:#fafafb">말랑이 설정</span><span class="ms" style="left:67px;top:35px;color:#d9d9e1">외형 선택 | 말랑함 조절</span>
+        <img class="mc" src="assets/my-chev.svg" style="top:26px">
+      </button>
+      <p class="a" style="left:20px;top:524px;font-size:16px;line-height:1.5;font-weight:500;color:#fafafb">보유한 말랑이</p>
+      <button class="a" id="mmMore" style="right:20px;top:526px;font-size:14px;line-height:1.5;font-weight:500;color:#d9d9e1">더보기</button>
+      <div class="a" id="mmGrid" style="left:16px;top:560px;width:328px;display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+  </div>
+  <div class="a" id="mmHd" style="left:0;top:0;width:360px;height:108px"></div>
+  <button class="a-ic a" data-back style="position:absolute;left:16px;top:60px" aria-label="뒤로"><img src="assets/my-back.svg" style="position:absolute;inset:0;width:32px;height:32px"></button>
+  <p class="a sb" style="left:56px;top:61px;width:248px;text-align:center;font-size:20px;line-height:1.5;color:#fff">내 말랑이</p>
+</section>
+
+<div id="toast"></div>
+<div class="sbar" id="sbar"><img class="a" src="assets/wifi.svg" style="right:58px;top:17px;width:18px;height:13px"><img class="a" src="assets/battery.svg" style="right:26.4px;top:17px;width:26.603px;height:12.5px"><img class="a" src="assets/reception.svg" style="right:81.85px;top:18px;width:18.15px;height:11px"><p class="t" id="clock">20:16</p></div>
+<div id="alert"><div class="box">
+  <h4>‘BODA’이(가) 사용자의 캘린더에 접근하려고 합니다</h4>
+  <div class="msg">일정이 있는 날엔<br>일정이 끝난 뒤에 말을 걸게요.</div>
+  <div class="row"><button data-a="0">허용 안 함</button><button data-a="1">허용</button></div>
+</div></div>
+
+</div></div>
+<aside id="story">
+  <p class="k">Scenario 4</p>
+  <h1>사용자와 함께 만들어가는 서비스</h1>
+  <p class="sl">기존 감정 관리 앱 (컷 1–3)</p>
+  <div class="cuts">
+    <div><b>컷 1</b><span>운동 중 '스트레스 증가' 알림을 받음</span></div>
+    <div><b>컷 2</b><span>내 마음을 몰라 남들에게 보여지는 나를 기록함</span></div>
+    <div><b>컷 3</b><span>관리받는 느낌이 들지 않아 다른 서비스를 찾음</span></div>
+  </div>
+  <p class="sl">BODA (컷 4–6)</p>
+  <ol id="stSteps">
+    <li><span class="n">1</span><div><b>19:48 결과 메일이 온 뒤</b><small>앉아 있는데 심박이 오르고 내려오지 않아요. 운동이 아닌 걸 BODA는 알아요 · 화면을 눌러 시간 흘려보내기</small></div></li>
+    <li><span class="n">2</span><div><b>20:16 BODA가 먼저 말 걸기</b><small>잠금화면엔 "마음이 좀 분주해 보여요"만 보여요 · 알림을 눌러 열기</small></div></li>
+    <li><span class="n">3</span><div><b>대화하기</b><small>컷 4 · "괜찮아" 뒤의 목소리 톤과 표정을 읽어요 · "텍스트로 이야기하기"를 눌러 채팅으로</small></div></li>
+    <li><span class="n">4</span><div><b>오늘의 대화</b><small>컷 5 · 입력창을 눌러 답장하고, 감정 칩에서 "음… 좀 달라"를 눌러 BODA가 읽은 감정을 고쳐줘요</small></div></li>
+    <li><span class="n">5</span><div><b>오늘의 스톤</b><small>컷 5 · 캡슐이 열리며 함께 이름 붙인 감정의 말랑이가 나와요 · "확인"</small></div></li>
+    <li><span class="n">6</span><div><b>트렌드</b><small>컷 6 · 결과 메일 이후 긴장도와 나에게 맞춘 추천 · 탭바에서 트렌드</small></div></li>
+  </ol>
+  <button class="nx" id="stNext">다음</button>
+</aside>
+<div id="ctl"><button id="ctlBack">← 뒤로</button><button id="ctlReset">처음부터</button><span id="ctlName"></span></div>
+
+<script src="jelly.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const phone=$('#phone');
+const EASE='cubic-bezier(.32,.72,0,1)', DUR=480;
+const LABEL={lock:'잠금화면',trend:'트렌드',my:'마이페이지',myMal:'내 말랑이',voice:'대화하기',chat:'오늘의 대화',capsule:'오늘의 스톤',login:'로그인 / 회원가입',healthIntro:'건강 기록 연결',healthSheet:'건강 접근',calendar:'캘린더 연결',intro:'소개',botName:'BODA 이름',userName:'사용자 이름',home:'홈',settings:'말랑이 설정',collection:'말랑이 콜렉션',noti:'알림',notiSet:'알림 설정',notiPick:'알림 방식'};
+const BACKABLE={chat:1,myMal:1,calendar:1,intro:1,botName:1,userName:1,settings:1,noti:1,notiSet:1,notiPick:1};
+
+/* status bar into every screen */
+const SB={a:[59.59,14.53],b:[61.5,15],c:[61,15]};
+$$('.scr').forEach(s=>{
+  s.insertAdjacentHTML('beforeend','<div class="shade"></div>');
+  if(BACKABLE[s.id]) s.insertAdjacentHTML('beforeend','<div class="edge"></div>');
+});
+
+/* fit to window */
+let scale=1;
+function fit(){
+  const w=innerWidth,h=innerHeight,mobile=w<=500;
+  phone.classList.toggle('bleed',mobile);
+  $('#ctl').classList.toggle('hide',mobile);$('#story').classList.toggle('hide',w<1220);
+  scale=mobile?Math.min(w/360,h/780):Math.min((h-60)/780,(w-60)/360,1.2);
+  phone.style.transform=`scale(${scale})`;
+}
+addEventListener('resize',fit);fit();
+
+/* navigation stack */
+let stack=[], busy=false;
+const scr=id=>document.getElementById(id);
+const shade=el=>$('.shade',el);
+function place(el,x,y,t){el.style.transition=t?`transform ${DUR}ms ${EASE}`:'none';el.style.transform=`translate(${x}%,${y}%)`;}
+function dim(el,o,t){const s=shade(el);s.style.transition=t?`opacity ${DUR}ms ${EASE}`:'none';s.style.opacity=o;}
+function done(fn){setTimeout(()=>{busy=false;fn&&fn()},DUR)}
+function enter(id,fresh){const f=HOOK[id];fresh&&f&&f();$('#sbar').classList.toggle('lockbar',id==='lock');storySync(id);$('#ctlName').textContent=LABEL[id]||'';const [x,y]=SB[scr(id).dataset.sb];const c=$('#clock');c.style.left=x+'px';c.style.top=y+'px';}
+function go(id,{type='push',root=false}={}){
+  $("#toast")&&$("#toast").classList.remove("on");
+  if(busy)return; busy=true;
+  const from=scr(stack.at(-1)), to=scr(id);
+  if(type==='tab'){ // iOS 탭 전환: 밀지 않고 바로 바뀜
+    to.classList.add('on');place(to,0,0,0);dim(to,0,0);to.style.zIndex=1;from.classList.remove('on');from.style.zIndex='';
+    stack=[id];enter(id,true);busy=false;return;
+  }
+  if(type==='open'){ // 잠금화면 알림을 눌러 앱이 열림
+    to.classList.add('on');place(to,0,0,0);dim(to,0,0);to.style.zIndex=stack.length+1;
+    to.animate([{transform:'translateY(-8%) scale(.25)',opacity:0,borderRadius:'40px'},{transform:'none',opacity:1,borderRadius:'0px'}],{duration:460,easing:'cubic-bezier(.2,.9,.25,1)'});
+    stack.push(id);enter(id,true);
+    setTimeout(()=>{busy=false;from.classList.remove('on');stack=[id];to.style.zIndex=1;},470);return;
+  }
+  if(type==='fade'){ // 전체 화면 모달 (cross dissolve)
+    to.classList.add('on');place(to,0,0,0);dim(to,0,0);to.style.zIndex=stack.length+1;to.style.transition='opacity .45s ease';to.style.opacity=0;to.offsetWidth;to.style.opacity=1;
+    to.dataset.type=type;stack.push(id);enter(id,true);
+    setTimeout(()=>{busy=false;to.style.transition='';from.classList.remove('on');if(root){stack=[id];to.style.zIndex=1;}},460);return;
+  }
+  to.classList.add('on'); to.style.zIndex=stack.length+1;
+  if(type==='sheet'){
+    place(to,0,100,0);dim(to,0,0);to.offsetWidth;place(to,0,0,1);dim(from,.4,1);
+  }else{
+    place(to,100,0,0);dim(to,0,0);to.offsetWidth;place(to,0,0,1);place(from,-30,0,1);dim(from,.2,1);
+  }
+  to.dataset.type=type; stack.push(id); enter(id,true);
+  done(()=>{from.classList.remove('on'); if(root){stack=[id];}});
+}
+function back(){
+  $("#toast")&&$("#toast").classList.remove("on");
+  if(busy||stack.length<2)return; busy=true;
+  const cur=scr(stack.pop()), prev=scr(stack.at(-1));
+  prev.classList.add('on');
+  if(cur.dataset.type==='sheet'){place(cur,0,100,1);dim(prev,0,1);}
+  else{place(cur,100,0,1);place(prev,0,0,1);dim(prev,0,1);}
+  enter(prev.id);
+  done(()=>cur.classList.remove('on'));
+}
+const RESETS=[];
+function reset(){
+  $$('.scr').forEach(s=>{s.classList.remove('on');place(s,0,0,0);dim(s,0,0);s.style.zIndex=''});
+  $('#alert').classList.remove('on');
+  for(const k in names)delete names[k];
+  {const b=document.getElementById('bellBadge');if(b){b.style.opacity=1;b.style.transform='none';}}
+  if(homeCh!=='round'){homeCh='round';homeJ.setShape({...CH.round,cy:HOME_CY});}homeSoft=1;homeJ.setSoft(SOFT[1]);
+  RESETS.forEach(f=>f());
+  $$('.vBadge').forEach(b=>b.style.opacity=1);
+  stack=['lock'];scr('lock').classList.add('on');busy=false;enter('lock',true);
+  $$('#healthSheet .tg').forEach(t=>t.classList.remove('on'));syncAll();
+  $('#pager').scrollLeft=0;onPage();
+}
+
+/* interactive edge swipe back (iOS) */
+let sw=null;
+phone.addEventListener('pointerdown',e=>{
+  if(!e.target.classList.contains('edge')||busy||stack.length<2)return;
+  const cur=scr(stack.at(-1)), prev=scr(stack.at(-2));
+  sw={x0:e.clientX,t0:e.timeStamp,cur,prev,dx:0};
+  prev.classList.add('on');place(prev,-30,0,0);dim(prev,.2,0);
+  e.target.setPointerCapture(e.pointerId);
+});
+phone.addEventListener('pointermove',e=>{
+  if(!sw)return;
+  const dx=Math.max(0,(e.clientX-sw.x0)/scale), p=dx/360; sw.dx=dx; sw.v=dx/Math.max(1,e.timeStamp-sw.t0);
+  place(sw.cur,p*100,0,0);place(sw.prev,-30+30*p,0,0);dim(sw.prev,.2*(1-p),0);
+});
+function endSwipe(){
+  if(!sw)return; const {cur,prev,dx}=sw, sw_v=sw.v||0; sw=null;
+  if(dx>110||(dx>30&&sw_v>.5)){
+    stack.pop();busy=true;place(cur,100,0,1);place(prev,0,0,1);dim(prev,0,1);enter(prev.id);
+    done(()=>cur.classList.remove('on'));
+  }else{place(cur,0,0,1);place(prev,-30,0,1);dim(prev,.2,1);setTimeout(()=>prev.classList.remove('on'),DUR);}
+}
+phone.addEventListener('pointerup',endSwipe);phone.addEventListener('pointercancel',endSwipe);
+
+/* 1 login */
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,{root:true}));
+
+/* 2-3 health */
+$('#healthGo').onclick=()=>go('healthSheet',{type:'sheet'});
+const tgs=$$('#healthSheet .tg');
+function syncAll(){$('#allOn span').textContent=tgs.every(t=>t.classList.contains('on'))?'모두 끄기':'모두 켜기';}
+tgs.forEach(t=>t.onclick=()=>{t.classList.toggle('on');syncAll();});
+$('#allOn').onclick=()=>{const all=tgs.every(t=>t.classList.contains('on'));tgs.forEach(t=>t.classList.toggle('on',!all));syncAll();};
+// 시트가 내려가면 바로 캘린더 연결이 보이게 (건강 기록 연결 화면이 다시 깜빡이지 않도록)
+$$('[data-sheet]').forEach(b=>b.onclick=()=>{
+  if(busy)return; busy=true;
+  const sh=scr('healthSheet'), cal=scr('calendar'), intro=scr('healthIntro');
+  cal.classList.add('on'); place(cal,0,0,0); dim(cal,0,0); cal.style.zIndex=(+sh.style.zIndex||2)-1; cal.dataset.type='push';
+  place(sh,0,100,1);
+  stack.pop(); stack.push('calendar'); enter('calendar',true);
+  done(()=>{sh.classList.remove('on'); intro.classList.remove('on'); dim(intro,0,0); place(intro,0,0,0);});
+});
+
+/* 4 calendar + iOS alert */
+const al=$('#alert');
+$('#calGo').onclick=()=>{
+  al.classList.add('on');
+  al.animate([{opacity:0},{opacity:1}],{duration:200});
+  $('.box',al).animate([{transform:'scale(1.15)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.9,.3,1.1)'});
+};
+$$('#alert [data-a]').forEach(b=>b.onclick=()=>{
+  al.animate([{opacity:1},{opacity:0}],{duration:180}).onfinish=()=>{al.classList.remove('on');go('intro');};
+});
+
+/* 5 intro carousel */
+const pager=$('#pager'), bars=$$('#prog b');
+function onPage(){
+  const pos=pager.scrollLeft/360;
+  bars.forEach((b,i)=>b.style.width=Math.min(1,Math.max(0,pos+1-i))*100+'%');
+  const lbl=pos>2.5?'보다 시작하기':'다음', nt=$('#nextTxt');
+  if(nt.textContent!==lbl){nt.textContent=lbl;nt.animate([{opacity:0},{opacity:1}],{duration:220});}
+}
+pager.addEventListener('scroll',onPage,{passive:true});onPage();
+const page=()=>Math.round(pager.scrollLeft/360);
+$('#next').onclick=()=>{const p=page(); p>=3?go('botName'):pager.scrollTo({left:(p+1)*360,behavior:'smooth'});};
+$('#skip').onclick=()=>go('botName');
+/* mouse drag for desktop */
+let md=null;
+pager.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;md={x:e.clientX,s:pager.scrollLeft,t:e.timeStamp};pager.classList.add('drag');pager.setPointerCapture(e.pointerId);});
+pager.addEventListener('pointermove',e=>{if(md)pager.scrollLeft=md.s-(e.clientX-md.x)/scale;});
+pager.addEventListener('pointerup',e=>{
+  if(!md)return;const d=(e.clientX-md.x)/scale,p0=Math.round(md.s/360);md=null;
+  let p=Math.abs(d)>50?p0-Math.sign(d):p0;p=Math.max(0,Math.min(3,p));
+  pager.scrollTo({left:p*360,behavior:'smooth'});setTimeout(()=>pager.classList.remove('drag'),400);
+});
+
+/* 6-7 names: voice simulation + manual input */
+const hasBatchim=s=>{const c=s.charCodeAt(s.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;};
+const names={};
+function nameScreen(id,sample,subFn,nextFn){
+  const s=scr(id), tx=$('.tx',s), sub=$('.sub',s), pill=$('.pill',s), cta=$('.go',s);
+  let timers=[];
+  const stop=()=>{timers.forEach(clearTimeout);timers=[];};
+  function update(){const t=tx.textContent.trim();names[id]=t;sub.textContent=t?subFn(t):'';sub.style.opacity=t?1:0;cta.disabled=!t;}
+  function listen(){
+    stop();tx.contentEditable=false;
+    tx.textContent='';update();pill.style.opacity=1;pill.classList.remove('idle');
+    [...sample].forEach((ch,i)=>timers.push(setTimeout(()=>{tx.textContent=sample.slice(0,i+1);if(i===sample.length-1){update();pill.classList.add('idle');}},900+i*260)));
+  }
+  $('.manual',s).onclick=()=>{
+    stop();pill.style.opacity=0;
+    try{tx.contentEditable='plaintext-only'}catch(e){}
+    if(tx.contentEditable!=='plaintext-only')tx.contentEditable=true;
+    tx.focus();const r=document.createRange();r.selectNodeContents(tx);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+  };
+  tx.addEventListener('input',()=>{if(tx.textContent.length>8){tx.textContent=tx.textContent.slice(0,8);const r=document.createRange();r.selectNodeContents(tx);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}update();});
+  tx.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tx.blur();}});
+  cta.onclick=()=>{tx.blur();nextFn();};
+  return listen;
+}
+const HOOK={
+  /* 소개는 들어올 때마다 1번 장부터 (숨겨진 상태에선 스크롤 위치를 못 바꿔서 여기서 초기화) */
+  intro:()=>{pager.scrollTo({left:0,behavior:'instant'});onPage();},
+  botName:nameScreen('botName','보다',t=>`앞으로 말랑이를 "${t}"${hasBatchim(t)?'이라고':'라고'} 불러요`,()=>go('userName')),
+  userName:nameScreen('userName','고은',t=>`대화할 땐 "${t}님"이라고 부를게요`,()=>go('home',{root:true}))
+};
+$('#ctlReset').onclick=reset;
+$('#ctlBack').onclick=()=>{if(BACKABLE[stack.at(-1)]||scr(stack.at(-1)).dataset.type==='sheet')back();};
+addEventListener('keydown',e=>{
+  if(document.activeElement&&document.activeElement.isContentEditable)return;
+  if(stack.at(-1)==='intro'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const p=page()+(e.key==='ArrowRight'?1:-1);if(p>=0&&p<=3)pager.scrollTo({left:p*360,behavior:'smooth'});else if(p<0)back();return;}
+  if(e.key==='ArrowLeft'||e.key==='Escape')$('#ctlBack').click();
+});
+/* 말랑이: 눈 깜빡임 + 재롱 */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const live=m=>m.closest('.scr').classList.contains('on')&&!calm.matches;
+function blink(m,twice){m.classList.add('blink');setTimeout(()=>{m.classList.remove('blink');if(twice)setTimeout(()=>blink(m,false),140);},130);}
+const TRICKS=[
+  [{transform:'none'},{transform:'scale(1.08,.9)',offset:.18},{transform:'translateY(-14%) scale(.94,1.08)',offset:.42},{transform:'translateY(0) scale(1.1,.88)',offset:.64},{transform:'scale(.97,1.03)',offset:.8},{transform:'none'}],
+  [{transform:'none'},{transform:'rotate(-6deg)',offset:.2},{transform:'rotate(5deg)',offset:.45},{transform:'rotate(-3deg)',offset:.68},{transform:'rotate(1deg)',offset:.85},{transform:'none'}],
+  [{transform:'none'},{transform:'scale(1.07,.93)',offset:.25},{transform:'scale(.95,1.05)',offset:.5},{transform:'scale(1.03,.97)',offset:.72},{transform:'none'}]
+];
+$$('.malang').forEach(m=>{
+  const mt=$('.mt',m);
+  const eyeLoop=()=>setTimeout(()=>{if(live(m))blink(m,Math.random()<.25);eyeLoop();},rnd(2200,4800));
+  const trickLoop=()=>setTimeout(()=>{
+    if(live(m)){const k=Math.floor(Math.random()*TRICKS.length);mt.animate(TRICKS[k],{duration:k===0?900:1000,easing:'ease-in-out'});if(k===0)setTimeout(()=>blink(m,false),560);}
+    trickLoop();},rnd(3800,6500));
+  eyeLoop();trickLoop();
+});
+/* 홈 · 말랑이 설정 · 콜렉션 */
+const PURPLE={body:'assets/malang-body.png',eyes:'assets/malang-eyes.png',blend:.4,eyeC:[.5182,.4839],eyePts:[[243.5,242],[274,242]]};
+const SOFT=[0,.5,1];
+/* 캐릭터 모양 (감정별 3D 전까지 전부 보라색) — B: 바닥선, CX: 가운데, H: 높이 (텍스처 uv) */
+const CH={
+  round:{...PURPLE,B:.922,CX:.508,H:.78},
+  rabbit:{body:'assets/ch-rabbit-body.png',eyes:'assets/ch-rabbit-eyes.png',blend:.4,eyeC:[.4834,.6015],eyePts:[[222.5,300.9],[260.9,300.6]],B:.898,CX:.506,H:.844},
+  flower:{body:'assets/ch-flower-body.png',eyes:'assets/ch-flower-eyes.png',blend:.4,eyeC:[.4595,.5161],eyePts:[[221,258.3],[238.6,257.8]],B:.894,CX:.501,H:.762},
+  bowl:{body:'assets/ch-bowl-body.png',eyes:'assets/ch-bowl-eyes.png',blend:.4,eyeC:[.5058,.3667],eyePts:[[237.4,183.3],[268.3,183.3]],B:.816,CX:.499,H:.584},
+  gem:{body:'assets/ch-gem-body.png',eyes:'assets/ch-gem-eyes.png',blend:.4,eyeC:[.4485,.3723],eyePts:[[211.2,186.4],[237.3,185.9]],B:.964,CX:.499,H:.9},
+  star:{body:'assets/ch-star-body.png',eyes:'assets/ch-star-eyes.png',blend:.4,eyeC:[.4411,.524],eyePts:[[207.8,262.4],[233.2,261.5]],B:.93,CX:.486,H:.836},
+  cone:{body:'assets/ch-cone-body.png',eyes:'assets/ch-cone-eyes.png',blend:.4,eyeC:[.5065,.4748],eyePts:[[232.8,237.5],[273.7,237.3]],B:.934,CX:.499,H:.876}
+};
+const HOME_CY=.449, SET_CY=.4685;
+/* 바닥선이 같은 자리에 오도록 세로 위치를 맞춘다 */
+const cyFor=(c,base,S,Hh)=>base+(CH.round.B-CH[c].B)*S/Hh;
+let homeCh='round', setCh='round';
+let homeSoft=1, setSoft=1;
+const homeJ=new Jelly($('#homeJelly'),{...PURPLE,W:360,Hh:460,S:320,cx:.4929,cy:.449,soft:SOFT[homeSoft]});
+const setJ=new Jelly($('#setJelly'),{...PURPLE,W:360,Hh:400,S:262,cx:.4942,cy:.4685,soft:SOFT[setSoft]});
+HOOK.home=()=>{$('#homeName').textContent=names.userName||'고은';};
+HOOK.settings=()=>{setSoft=homeSoft;setJ.setSoft(SOFT[setSoft]);placeKnob(setSoft);if(setCh!==homeCh)pickCh(homeCh,true);markCh(homeCh);$('#thumbs').scrollLeft=0;};
+function markCh(c){$$('#thumbs .th[data-ch]').forEach(t=>{t.classList.toggle('sel',t.dataset.ch===c);t.setAttribute('aria-pressed',t.dataset.ch===c);});}
+function pickCh(c,quiet){setCh=c;markCh(c);setJ.setShape({...CH[c],cy:cyFor(c,SET_CY,262,400)});if(!quiet)setJ.kick(.9+.5*SOFT[setSoft]);}
+$$('#thumbs .th[data-ch]').forEach(t=>t.onclick=()=>{if(t.dataset.ch!==setCh)pickCh(t.dataset.ch);t.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'});});
+$('#moreBtn').onclick=()=>go('settings');
+$('#setBack').onclick=()=>back();
+$('#saveBtn').onclick=()=>{homeSoft=setSoft;homeJ.setSoft(SOFT[homeSoft]);if(homeCh!==setCh){homeCh=setCh;homeJ.setShape({...CH[homeCh],cy:cyFor(homeCh,HOME_CY,320,460)});voiceJ.setShape({...CH[homeCh],cy:cyFor(homeCh,.469,280,420)});}back();};
+$('#addBtn').onclick=()=>go('collection',{type:'sheet'});
+$('#colClose').onclick=()=>back();
+
+/* 말랑함 슬라이더: 탭하거나 끌어서 3단계에 착 붙음 */
+const track=$('#track'), knob=$('#knob'), STOPS=[-1,139,279];
+function placeKnob(i){knob.style.left=STOPS[i]+'px';}
+function pickSoft(i){if(i===setSoft){placeKnob(i);return;}setSoft=i;placeKnob(i);setJ.setSoft(SOFT[i]);setJ.kick(.9+.5*SOFT[i]);}
+let kd=null;
+track.addEventListener('pointerdown',e=>{track.setPointerCapture(e.pointerId);kd={x:e.clientX,l:STOPS[setSoft],moved:false};});
+track.addEventListener('pointermove',e=>{if(!kd)return;const dx=(e.clientX-kd.x)/scale;if(Math.abs(dx)>4){kd.moved=true;knob.classList.add('drag');knob.style.left=Math.max(-1,Math.min(279,kd.l+dx))+'px';}});
+track.addEventListener('pointerup',e=>{
+  if(!kd)return;knob.classList.remove('drag');
+  const r=track.getBoundingClientRect(), x=kd.moved?parseFloat(knob.style.left)+20:(e.clientX-r.left)/scale;
+  kd=null;pickSoft(x<70?0:x<210?1:2);
+});
+placeKnob(setSoft);
+/* 알림 · 알림 설정 */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NOTI=[
+  {g:'today',f:'log',ic:'assets/n-stone.png',ti:'스톤 생성',tm:'오후 8:31',bd:'오늘 이야기로 새 스톤이 생겼어요',stone:1},
+  {g:'today',f:'talk',ic:'assets/n-message.svg',ti:'대화 제안',tm:'오후 8:16',bd:'아까부터 마음이 좀 분주해 보여요. 괜찮다면 잠깐 이야기 나눌래요?',unread:1},
+  {g:'today',f:'talk',ic:'assets/n-heart.svg',ti:'아침 인사',tm:'오전 8:10',bd:'좋은 아침이에요. 오늘 하루도 옆에 있을게요'},
+  {g:'week',f:'talk',ic:'assets/n-sleep.svg',ti:'수면 알림',tm:'어제',bd:'오늘도 수고했어요. 푹 자요'},
+  {g:'week',f:'log',ic:'assets/n-trend.svg',ti:'감정 트렌드',tm:'월요일',bd:'{name}님의 지난주 감정과 이번 주 추천을 준비했어요'},
+  {g:'week',f:'log',ic:'assets/n-reward.svg',ti:'출석 보상',tm:'일요일',bd:'7일 동안 와줘서 고마워요. 새 말랑이를 열어보세요'}
+];
+const PREF={talk1:'알림음',talk2:'알림음',talk3:'조용히',log1:'조용히',log2:'끄기',log3:'알림음',ad:false,adNight:false,lock:true,cal:true};
+let filter='all';
+const today=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600);}
+function renderNoti(){
+  const L=$('#notiList');
+  if(filter==='news'){
+    L.innerHTML=PREF.ad
+      ?'<p class="end" style="padding-top:40px">아직 도착한 소식이 없어요</p>'
+      :'<div style="display:flex;flex-direction:column;gap:16px;align-items:center;padding:40px 0"><img src="assets/megaphone.svg" style="width:37px;height:35.25px"><p class="sb lh" style="font-size:18px;color:#fff;text-align:center">광고 수신에 동의하면<br>새 소식을 받을 수 있어요</p><p class="m lh" style="font-size:14px;color:#8e94a1;text-align:center">새 캐릭터, 기능 업데이트, 이벤트 소식이에요</p><button class="cta" id="agreeBtn" style="position:static;width:160px;height:50px;border-radius:12px"><span class="m lh" style="font-size:18px">동의하기</span></button></div>';
+    const ab=$('#agreeBtn'); if(ab) ab.onclick=()=>{setAd(true);};
+    return;
+  }
+  const nm=esc(names.userName||'고은');
+  const card=n=>`<button class="card" data-i="${NOTI.indexOf(n)}"><div class="hd" style="gap:${n.unread!==undefined?6:4}px"><img src="${n.ic}"${n.stone?' style="filter:drop-shadow(0 17.778px 35.556px rgba(24,24,28,.5))"':''}><span class="ti">${n.ti}</span><span class="tm">${n.tm}</span>${n.unread!==undefined?`<img class="dot" src="assets/n-dot.svg" style="${n.unread?'':'opacity:0;width:0'}">`:''}</div><p class="bd">${n.bd.replace('{name}',nm)}</p></button>`;
+  const sec=(t,g)=>{const xs=NOTI.filter(n=>n.g===g&&(filter==='all'||n.f===filter));return xs.length?`<div class="sec"><h3>${t}</h3>${xs.map(card).join('')}</div>`:'';};
+  L.innerHTML=sec('오늘','today')+sec('최근 7일','week')+'<p class="end">최근 7일 동안 받은 알림을 모두 확인했어요</p>';
+  $$('.card',L).forEach(c=>c.onclick=()=>{const n=NOTI[c.dataset.i];if(n.unread){n.unread=0;const d=$('.dot',c);d.style.opacity=0;d.style.width='0px';}});
+}
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.dataset.f===filter)return;filter=b.dataset.f;$$('#chips .chip').forEach(x=>x.classList.toggle('on',x===b));
+  const L=$('#notiList');L.animate([{opacity:1},{opacity:0}],{duration:90}).onfinish=()=>{renderNoti();L.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});};};
+/* 스크롤하면 내비 바에 iOS 식 반투명 배경 + 구분선 */
+$$('.sc').forEach(sc=>sc.addEventListener('scroll',()=>sc.parentElement.querySelector('.nbar').classList.toggle('edge',sc.scrollTop>4),{passive:true}));
+$$('[data-back]').forEach(b=>b.onclick=()=>back());
+$('#bellBtn').onclick=()=>go('noti');
+$('#gearBtn').onclick=()=>go('notiSet');
+HOOK.noti=()=>{$$('.vBadge').forEach(b=>b.style.opacity=0);filter='all';$$('#chips .chip').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));renderNoti();const sc=$('#notiScroll');sc.scrollTop=0;sc.dispatchEvent(new Event('scroll'));
+  setTimeout(()=>{const b=$('#bellBadge');b.style.opacity=0;b.style.transform='scale(.4)';},600);};
+/* 알림 설정 */
+const SETS=[
+  {h:'대화',rows:[['talk1','대화 제안','긴장도나 수면이 평소와 다를 때'],['talk2','오늘의 대화','하루를 마무리할 때, 오래 못 만났을 때'],['talk3','수면 알림','평소 잘 시간에']]},
+  {h:'기록',rows:[['log1','감정 트렌드','매주 월요일, 매월 1일'],['log2','스톤 생성','오늘의 스톤이 생겼을 때'],['log3','출석 보상','새 캐릭터를 열 수 있을 때']],note:'꺼도 알림 페이지에는 기록이 남아요'},
+  {h:'소식',sw:[['ad','광고 수신 동의','새 캐릭터, 업데이트, 이벤트 소식'],['adNight','야간 광고 수신 동의','21~08시 사이에도 소식을 받아요']]},
+  {h:'알림 보호',sw:[['lock','잠금화면에 내용 보이기','꺼두면 "BODA가 할 말이 있어요"로만 보여요'],['cal','일정 중에는 끝난 뒤에 받기','캘린더 일정이 끝나면 알려드려요']]}
+];
+function renderSet(){
+  $('#setList').innerHTML=SETS.map(S=>`<div class="sec"><h3>${S.h}</h3><div class="grp">${
+    S.rows?S.rows.map(([k,a,b])=>`<button class="row" data-pick="${k}"><span class="tx"><span class="t1">${a}</span><span class="t2">${b}</span></span><span class="val">${PREF[k]}<img src="assets/row-chevron.svg"></span></button>`).join('')
+          :S.sw.map(([k,a,b])=>`<div class="row"><span class="tx"><span class="t1">${a}</span><span class="t2">${esc(b)}</span></span><button class="sw${PREF[k]?' on':''}" data-sw="${k}" role="switch" aria-checked="${PREF[k]}" aria-label="${a}"${k==='adNight'&&!PREF.ad?' disabled':''}><i></i></button></div>`).join('')
+  }</div>${S.note?`<p class="m lh" style="font-size:14px;color:#6c7382">${S.note}</p>`:''}</div>`).join('');
+  $$('#setList [data-pick]').forEach(b=>b.onclick=()=>openPick(b.dataset.pick,b.querySelector('.t1').textContent));
+  $$('#setList [data-sw]').forEach(b=>b.onclick=()=>{const k=b.dataset.sw;if(b.disabled)return;
+    if(k==='ad')setAd(!PREF.ad);else{PREF[k]=!PREF[k];b.classList.toggle('on',PREF[k]);b.setAttribute('aria-checked',PREF[k]);}});
+}
+/* 광고 수신 동의는 날짜와 함께 결과를 알려줌 (정보통신망법 수신동의 결과 고지) */
+function setAd(v){
+  PREF.ad=v; if(!v)PREF.adNight=false;
+  toast(v?`${today()} 광고 수신에 동의했어요`:`${today()} 광고 수신 동의를 철회했어요`);
+  const sw=$('#setList [data-sw="ad"]'); if(sw){sw.classList.toggle('on',v);sw.setAttribute('aria-checked',v);const n=$('#setList [data-sw="adNight"]');n.disabled=!v;n.classList.toggle('on',PREF.adNight);}
+  if(filter==='news')renderNoti();
+}
+HOOK.notiSet=()=>{renderSet();const sc=$('#notiSet .sc');sc.scrollTop=0;sc.dispatchEvent(new Event('scroll'));};
+/* 알림 방식 선택: iOS 설정처럼 목록에서 고르고 뒤로 */
+const MODES=[['알림음','소리와 함께 알려요'],['조용히','소리 없이 알림 센터에만 보여요'],['끄기','알림을 보내지 않아요']];
+let pickKey=null;
+function openPick(k,title){pickKey=k;$('#pickTitle').textContent=title;renderPick();$('#pickNote').textContent='꺼도 알림 페이지에는 기록이 남아요';go('notiPick');}
+function renderPick(){
+  $('#pickList').innerHTML=MODES.map(([m,d])=>`<button class="row${PREF[pickKey]===m?' sel':''}" data-m="${m}"><span class="tx"><span class="t1">${m}</span><span class="t2">${d}</span></span><svg class="chk" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6L15.5 6.5" fill="none" stroke="#946dea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
+  $$('#pickList .row').forEach(r=>r.onclick=()=>{PREF[pickKey]=r.dataset.m;$$('#pickList .row').forEach(x=>x.classList.toggle('sel',x===r));const v=$(`#setList [data-pick="${pickKey}"] .val`);if(v)v.firstChild.nodeValue=r.dataset.m;});
+}
+
+/* ===== 대화하기 → 오늘의 대화 → 오늘의 스톤 =====
+   시나리오: 저녁, 인턴 서류 불합격 메일. 앉아 있는데 심박이 내려오지 않자 BODA가 먼저 말을 건다.
+   "괜찮아"라고 하지만 목소리 톤과 표정으로 마음을 읽고, 감정 이름은 사용자와 함께 맞춘다.
+   말랑이 색: 평온(보라) → 속상함(파랑, hue SAD°) 쪽으로 */
+const SAD=-50, ANX=SAD; // ANX: 기존 코드 호환용 (이 시나리오의 감정 색)
+const voiceJ=new Jelly($('#voiceJelly'),{...CH.round,W:360,Hh:420,S:280,cx:.5,cy:.469,soft:SOFT[1]});
+const capJ=new Jelly($('#capJelly'),{...CH.round,W:300,Hh:300,S:200,cx:.5,cy:.5,soft:SOFT[1]});capJ.setHue(ANX,true);
+const JELLIES=[homeJ,setJ,voiceJ,capJ];
+let emoHue=0;
+// 규칙(모든 프로토타입): 캡슐을 받기 전까지 말랑이 색은 대화 직전 색(보라) 그대로
+function setEmo(h){h=0;emoHue=h;voiceJ.setHue(h);$$('.vbg:not(.red) .hv').forEach(i=>i.style.filter=`hue-rotate(${(+i.dataset.h)*h/80}deg)`);}
+$$('.vbg.red .hv').forEach(i=>i.style.filter=`hue-rotate(${(+i.dataset.h)*ANX/80}deg)`);
+$$('.tab[data-tab]').forEach(t=>t.onclick=()=>{const id=t.dataset.tab;if(stack.at(-1)!==id)go(id,{type:'tab',root:true});});
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+const nm=()=>names.userName||'고은';
+const sig=(k,on)=>$('#sig'+k).classList.toggle('on',on);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* 음성 */
+const VOICE=[ // 오후 8:16, 기숙사 방 책상 앞
+  {s:'말하는 중',t:()=>`${nm()}님, 저 왔어요. 지금 잠깐 괜찮아요?`,h:0},
+  {s:'듣는 중',t:()=>'응? 나 괜찮아. 별일 없어',h:0},
+  {s:'말하는 중',t:()=>'괜찮다고 했는데, 목소리가 평소보다 많이 가라앉아 있어요',h:SAD*.35,sig:'V'},
+  {s:'말하는 중',t:()=>'표정도 조금 지쳐 보이고요. 아침에 말한 결과, 혹시 나왔어요?',h:SAD*.55,sig:'F'},
+  {s:'듣는 중',t:()=>'…티 났어? 아까 메일 왔는데 떨어졌어',h:SAD*.85},
+  {s:'말하는 중',t:()=>'그랬구나. 많이 기다렸던 결과였잖아요. 조금 더 들려줄래요?',h:SAD},
+  {s:'듣는 중',t:()=>''}
+];
+let vRun=0, vDone=false;
+async function runVoice(){
+  const id=++vRun; $('#toText').classList.remove('hint');
+  for(const st of VOICE){
+    if(id!==vRun)return;
+    $('#vState').textContent=st.s;
+    const cap=$('#vCap'); cap.style.opacity=0; await sleep(250); if(id!==vRun)return;
+    cap.textContent=st.t(); cap.style.color=st.s==='듣는 중'?'rgba(255,255,255,.62)':'rgba(255,255,255,.86)'; cap.style.opacity=1;
+    if(st.h!==undefined)setEmo(st.h);
+    if(st.sig){sig(st.sig,1);$('#vPriv').style.opacity=1;}
+    const dur=st.t()?2300+st.t().length*45:0, end=performance.now()+dur;
+    while(performance.now()<end){ if(id!==vRun)return; if(st.s==='말하는 중')voiceJ.kick(.32+Math.random()*.25); await sleep(260+Math.random()*120); }
+  }
+  vDone=true; $('#toText').classList.add('hint');
+}
+HOOK.voice=()=>{ if(!convoDone&&!vDone&&!chatStarted)runVoice(); else{$('#vState').textContent='듣는 중';$('#vCap').textContent='';if(convoDone){sig('V',0);sig('F',0);$('#vPriv').style.opacity=0;}} };
+$('#toText').onclick=()=>{vRun++;vDone=true;$('#toText').classList.remove('hint');go('chat');};
+
+/* 텍스트 대화 */
+const HIST=[ // 음성으로 나눈 대화 기록
+  {b:[`${nm()}님, 저 왔어요`,'지금 잠깐 괜찮아요?'],h:0,t:'오후 8:16'},
+  {u:['응? 나 괜찮아. 별일 없어'],t:'오후 8:16'},
+  {b:['괜찮다고 했는데, 목소리가 평소보다 많이 가라앉아 있어요','표정도 조금 지쳐 보이고요. 아침에 말한 결과, 혹시 나왔어요?'],h:SAD*.55,t:'오후 8:17'},
+  {u:['…티 났어? 아까 메일 왔는데 떨어졌어'],t:'오후 8:17'},
+  {b:['그랬구나. 많이 기다렸던 결과였잖아요','조금 더 들려줄래요?'],h:SAD,t:'오후 8:18'}
+];
+const SCRIPT=[
+  {u:'룸메 들어와서 글로 할게',b:['좋아요, 편하게 써줘요','메일 보고 나서 마음이 어땠어요?'],h:SAD*.9,t:'오후 8:20'},
+  {u:'그럴 줄 알았어. 괜찮아, 다음에 또 쓰면 되지',b:[()=>`${nm()}님은 힘들 때 "괜찮아"부터 말하는 편이더라고요`,'그런데 메일 받고 30분 넘게 심박이 내려오지 않았어요. 몸은 안 괜찮았던 것 같아요'],h:SAD,t:'오후 8:22'},
+  {u:'사실 이번엔 진짜 붙고 싶었어. 포트폴리오 2주 동안 밤새서 만들었거든',b:['2주를 꼬박 쏟았으니 더 아플 수밖에 없죠','그만큼 진심이었다는 뜻이에요'],h:SAD,t:'오후 8:24',
+   ask:{b:['지금 마음을 제가 읽은 대로 이름 붙여보면 "속상함"에 가까운 것 같아요','맞아요? 아니면 다르게 느껴져요?'],h:SAD,t:'오후 8:24',
+     opts:[{l:'맞아, 속상해',emo:'속상함',fix:'BODA가 읽은 그대로',b:['알려줘서 고마워요','오늘 마음은 "속상함"으로 담아둘게요'],h:SAD},
+           {l:'음… 좀 달라',u:'속상하다기보단… 내가 부족한 것 같아',emo:'자책',fix:'속상함 → 자책',b:['아, 제가 다르게 읽었네요. 고쳐줘서 고마워요','속상함보다 "자책"에 가까웠군요. 다음엔 더 잘 알아들을게요',()=>`그래도 한 번 떨어진 게 ${nm()}님이 부족하다는 뜻은 아니에요`],h:SAD*1.1,auto:1}]}},
+  {u:'고마워. 말하고 나니까 좀 가벼워졌다',b:[()=>`다행이에요. 오늘은 결과 말고, 2주를 버틴 ${nm()}님을 칭찬해 줘요`,'따뜻한 물로 씻고 조금 일찍 누워볼까요?','오늘은 여기까지 정리할까요?'],h:SAD*.75,t:'오후 8:27',end:1}
+];
+const MORE={u:'다음 공고 뜨면 그때 또 같이 준비하자',b:['좋아요. 그때도 옆에 있을게요','오늘은 여기까지 정리할까요?'],h:SAD*.7,t:'오후 8:29',end:1};
+let emoPick=SCRIPT[2].ask.opts[0];
+const L=$('#chatList'); let chatStarted=false, step=0, pending=null, typing=false, curHue=0;
+const avatar=h=>`<div class="cv-av" style="filter:hue-rotate(0deg)"><img src="assets/malang-thumb.png"><img src="assets/malang-thumb.png" style="mix-blend-mode:screen;opacity:.6"></div>`;
+const toBottom=(sm=true)=>L.scrollTo({top:L.scrollHeight,behavior:sm?'smooth':'auto'});
+function group(who,h){const g=document.createElement('div');g.className='cv-g '+who;g.innerHTML=(who==='b'?avatar(h):'')+'<div class="cv-col"></div>';L.appendChild(g);return g;}
+function row(g,text,t,anim){
+  const col=$('.cv-col',g); $$('.cv-t',col).forEach(x=>x.remove());
+  const r=document.createElement('div');r.className='cv-r';r.innerHTML=`<div class="cv-b${anim?' cv-in':''}"></div>${t?`<span class="cv-t">${t}</span>`:''}`;
+  $('.cv-b',r).textContent=text; col.appendChild(r); return r;
+}
+const EARLIER=[ // 아침 대화: 결과 발표 날
+  {when:'오전 8:10 대화로 나눈 대화',msgs:[
+    {b:['좋은 아침이에요!','오늘 기분은 어때요?'],h:0,t:'오전 8:10'},
+    {u:['오늘 인턴 서류 결과 나오는 날이라 좀 신경 쓰여'],t:'오전 8:11'},
+    {b:['기다리는 하루는 길게 느껴지죠','결과가 어떻든 준비한 시간은 그대로 남아요'],h:0,t:'오전 8:11'}]}
+];
+function renderMsgs(list){for(const m of list){ if(m.b){const g=group('b',m.h);m.b.forEach((x,i)=>row(g,x,i===m.b.length-1?m.t:'',0));} else {const g=group('u');row(g,m.u[0],m.t,0);} }}
+function renderHist(){
+  L.innerHTML='';
+  for(const e of EARLIER){L.insertAdjacentHTML('beforeend',`<p class="cv-when">${e.when}</p>`);renderMsgs(e.msgs);}
+  L.insertAdjacentHTML('beforeend','<p class="cv-when" style="margin-top:24px">오후 8:16 대화로 나눈 대화</p>');
+  for(const m of HIST){ if(m.b){const g=group('b',m.h);m.b.forEach((x,i)=>row(g,x,i===m.b.length-1?m.t:'',0));} else {const g=group('u');row(g,m.u[0],m.t,0);} }
+  L.insertAdjacentHTML('beforeend','<div class="cv-sys"><span>채팅으로 이어가요</span></div>');
+}
+const txt=x=>typeof x==='function'?x():x;
+async function bodaSay(lines,t,h,id){
+  const g=group('b',curHue); const av=$('.cv-av',g); av.classList.add('cv-in');
+  curHue=h; setEmo(h);
+  for(let i=0;i<lines.length;i++){
+    const r=row(g,'',i===lines.length-1?t:'',1); $('.cv-b',r).innerHTML='<div class="cv-dots"><i></i><i></i><i></i></div>'; toBottom();
+    await sleep(650+Math.min(900,txt(lines[i]).length*28)); if(id!==chatRun)return;
+    const b=$('.cv-b',r); b.classList.remove('cv-in'); b.offsetWidth; b.classList.add('cv-in'); b.textContent=txt(lines[i]); toBottom();
+    if(i<lines.length-1)await sleep(350);
+  }
+}
+function setPending(m){pending=m; $('#comp').classList.toggle('hint',!!m);}
+let chatRun=0;
+async function startChat(){
+  chatStarted=true; step=0; curHue=SAD; emoPick=SCRIPT[2].ask.opts[0]; const id=++chatRun; renderHist(); toBottom(false);
+  setEmo(SAD);
+  await sleep(700); if(id!==chatRun)return;
+  await bodaSay(['좋아요, 여기서 이어가요'],'오후 8:19',SAD,id); if(id!==chatRun)return;
+  setPending(SCRIPT[0]);
+}
+HOOK.chat=()=>{ if(!chatStarted)startChat(); };
+$('#comp').onclick=e=>{
+  if(e.target.closest('#sendBtn'))return;
+  if(!pending||typing||!$('#sendBtn').disabled)return;
+  typing=true; $('#comp').classList.remove('hint'); const tx=$('#compTx'); tx.classList.remove('ph'); tx.classList.add('typing'); tx.textContent='';
+  const s=pending.u, id=chatRun; let i=0;
+  (function k(){ if(id!==chatRun)return; tx.textContent=s.slice(0,++i); tx.scrollLeft=1e4; if(i<s.length)setTimeout(k,38+Math.random()*40); else{typing=false;$('#sendBtn').disabled=false;} })();
+};
+$('#sendBtn').onclick=async()=>{
+  if($('#sendBtn').disabled||!pending)return;
+  const m=pending, id=chatRun; setPending(null); $('#sendBtn').disabled=true;
+  const tx=$('#compTx'); tx.classList.remove('typing'); tx.classList.add('ph'); tx.textContent='메시지 입력';
+  const g=group('u'); row(g,m.u,m.t,1); toBottom();
+  await sleep(500); if(id!==chatRun)return;
+  await bodaSay(m.b,m.t,m.h,id); if(id!==chatRun)return;
+  if(m.end){showChips(id);return;}
+  if(m.ask){const r=await askEmo(m.ask,id);if(id!==chatRun||r==='typed')return;}
+  step++; setPending(SCRIPT[step]);
+};
+/* 감정 이름을 BODA 혼자 정하지 않고 사용자와 함께 맞춘다 */
+async function askEmo(a,id){
+  await sleep(700); if(id!==chatRun)return;
+  await bodaSay(a.b,a.t,a.h,id); if(id!==chatRun)return;
+  const c=document.createElement('div');c.className='cv-chips cv-in';
+  c.innerHTML=a.opts.map((o,i)=>`<button data-i="${i}"${o.auto?' data-auto':''}>${o.l}</button>`).join('');L.appendChild(c);toBottom();
+  const o=await new Promise(res=>$$('button',c).forEach(b=>b.onclick=()=>res(a.opts[+b.dataset.i])));
+  if(id!==chatRun)return;
+  c.remove(); emoPick=o;
+  // "좀 달라": 원래 대화처럼 입력창에 내 말을 직접 써서 보낸다
+  if(o.u){setPending({u:o.u,b:o.b,h:o.h,t:a.t});return 'typed';}
+  const g=group('u'); row(g,o.l,a.t,1); toBottom();
+  await sleep(500); if(id!==chatRun)return;
+  await bodaSay(o.b,a.t,o.h,id);
+}
+function showChips(id){
+  const c=document.createElement('div');c.className='cv-chips cv-in';
+  c.innerHTML='<button class="pri">정리하기</button><button>더 이야기할래요</button>';L.appendChild(c);toBottom();
+  const [a,b]=$$('button',c);
+  a.onclick=async()=>{c.remove();const g=group('u');row(g,'정리하기','',1);toBottom();await sleep(700);if(id!==chatRun)return;go('capsule',{type:'fade'});};
+  b.onclick=()=>{c.remove();setPending(MORE);};
+  if(step>=SCRIPT.length+5)b.remove();
+}
+
+/* 오늘의 스톤: 캡슐이 흔들리다 팡! 터지며 말랑이가 나온다 */
+// 캡슐: 원본 껍질 색 그대로, 안에는 지금 함께하는 말랑이가 감정 색으로 은은하게 비친다
+function capMal(){
+  const c=homeCh==='round'?['malang-body','malang-eyes']:['ch-'+homeCh+'-body','ch-'+homeCh+'-eyes'];
+  const box=homeCh==='round'?'left:19%;top:15%;width:62%;height:62%':'left:18%;top:12%;width:64%;height:64%';
+  $('#capImg').innerHTML=`<img class="a" src="assets/capsule-shell.png" style="inset:0;width:100%;height:100%">
+    <img class="a" src="assets/${c[0]}.png" style="${box};filter:hue-rotate(${SAD}deg) blur(3px);opacity:.95">
+    <img class="a" src="assets/capsule-shell.png" style="inset:0;width:100%;height:100%;opacity:.4">
+    <img class="a" src="assets/${c[1]}.png" style="${box};filter:hue-rotate(${SAD}deg);opacity:.9">`;
+  capJ.setShape({...CH[homeCh],cy:.5});
+}
+HOOK.capsule=()=>{
+  capMal();
+  $('#capEmo').textContent=emoPick.emo; $('#capEmo2').textContent=emoPick.emo; $('#capFix').textContent=emoPick.fix;
+  $('#capDesc').innerHTML=emoPick.emo==='자책'?'나를 탓하던 마음까지<br>솔직하게 꺼내 준 용기를 담았어요':'많이 기다린 결과라 속상했지만<br>2주 동안 쏟은 마음을 담았어요';
+  const S=$('#capsule'), box=$('#capBox'), cap=$('#capImg'), mal=$('#capJelly'), gl=$('#capGlow'), fl=$('#capFlash'), ring=$('#capRing'), burst=$('#capBurst');
+  const halo=$$('#capsule img[src*="halo"]');
+  const tx=$$('#capsule .capTx'); tx.forEach(e=>e.style.transition='none'); S.classList.remove('show'); void S.offsetWidth; tx.forEach((e,i)=>{e.style.transition='';e.style.transitionDelay=(i*90)+'ms';}); mal.style.opacity=0; gl.style.opacity=0; cap.style.opacity=1; burst.innerHTML='';
+  [box,cap,mal,gl,fl,ring,S,...halo].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+  /* 캡슐 인터랙션 (모든 프로토타입 공통, Tessa 레퍼런스 12.17)
+     화면이 스르르 바뀌며 캡슐 등장 → 잠깐 숨 쉬듯 말랑 → 낮게 꾹 눌렸다가 → 위로 길게 튀어 오르며 사라짐
+     → 은은한 빛 + 반짝이 원 → 말랑이가 길쭉하게 솟았다가 착지하며 납작 → 동그랗게 자리잡고 → 문구 */
+  const IN=500, IDLE=1300, SQ=450, UP=230, POP=IN+IDLE+SQ+UP;
+  cap.style.transformOrigin='50% 80%'; mal.style.transformOrigin='50% 72%';
+  // 1) 등장: 제자리에서 살짝 커지며 나타남
+  box.animate([{transform:'scale(.92)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:IN,easing:'cubic-bezier(.2,.8,.3,1)',fill:'both'});
+  // 2) 숨 쉬듯 말랑 (작게 기울고 눌림)
+  cap.animate([{transform:'none'},{transform:'rotate(-2deg) scale(1.03,.97)',offset:.25},{transform:'rotate(1.5deg) scale(.98,1.03)',offset:.5},{transform:'rotate(-1.5deg) scale(1.03,.97)',offset:.75},{transform:'none'}],{duration:IDLE,delay:IN,easing:'ease-in-out'});
+  // 3) 꾹: 납작하게 눌리며 아래로 내려앉고 옆으로 눕는다
+  cap.animate([{transform:'none'},{transform:'translateY(22px) rotate(14deg) scale(1.24,.7)'}],{duration:SQ,delay:IN+IDLE,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+  // 4) 튀어오름: 세로로 길게 늘어나며 위로, 똑바로 선다
+  cap.animate([{transform:'translateY(22px) rotate(14deg) scale(1.24,.7)'},{transform:'translateY(-36px) rotate(-22deg) scale(.86,1.2)'}],{duration:UP,delay:IN+IDLE+SQ,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'});
+  // 5) 사라짐: 위로 흐려지며 빠져나감
+  cap.animate([{opacity:1,filter:'blur(0)',transform:'translateY(-36px) rotate(-22deg) scale(.86,1.2)'},{opacity:0,filter:'blur(8px)',transform:'translateY(-80px) rotate(-22deg) scale(.8,1.5)'}],{duration:200,delay:POP,easing:'ease-out',fill:'forwards'});
+  // 은은한 빛 + 퍼지는 원
+  fl.animate([{opacity:0},{opacity:.28,offset:.2},{opacity:0}],{duration:1100,delay:POP,easing:'ease-out'});
+  ring.animate([{opacity:.5,transform:'scale(.6)'},{opacity:.3,transform:'scale(2.4)',offset:.5},{opacity:0,transform:'scale(2.8)'}],{duration:1000,delay:POP,easing:'cubic-bezier(.1,.7,.3,1)'});
+  gl.animate([{opacity:0,transform:'scale(2)'},{opacity:.5,transform:'scale(7)',offset:.3},{opacity:0,transform:'scale(8)'}],{duration:1200,delay:POP,easing:'ease-out',fill:'forwards'});
+  // 반짝이: 흰색·분홍 별이 원을 그리며 퍼졌다가 사라짐
+  for(let i=0;i<20;i++){const a=i/20*Math.PI*2+Math.random()*.25, d0=30+Math.random()*30, d=95+Math.random()*45, sz=7+Math.random()*9, pink=i%2;
+    const im=document.createElement('img'); im.src='assets/spark-a.svg'; im.className='a'; im.style.cssText=`left:${-sz/2}px;top:${-sz/2}px;width:${sz}px;height:${sz}px;opacity:0${pink?';filter:sepia(1) saturate(8) hue-rotate(290deg) brightness(1.05)':''}`; burst.appendChild(im);
+    im.animate([{opacity:0,transform:`translate(${Math.cos(a)*d0}px,${Math.sin(a)*d0}px) scale(.4) rotate(0)`},{opacity:1,transform:`translate(${Math.cos(a)*d*.8}px,${Math.sin(a)*d*.8}px) scale(1.1) rotate(45deg)`,offset:.3},{opacity:1,transform:`translate(${Math.cos(a)*d*.95}px,${Math.sin(a)*d*.95}px) scale(1) rotate(70deg)`,offset:.65},{opacity:0,transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.5) rotate(90deg)`}],{duration:1100+Math.random()*300,delay:POP+30+Math.random()*80,easing:'cubic-bezier(.15,.8,.3,1)',fill:'forwards'});}
+  // 6) 말랑이: 흐릿하게 나타나 길쭉하게 솟고 → 떨어져 납작 착지 → 통통 → 제자리
+  mal.animate([
+    {opacity:0,transform:'translateY(0) scale(.45,.55)'},
+    {opacity:.55,transform:'translateY(-10px) scale(.6,.75)',offset:.14},
+    {opacity:1,transform:'translateY(-48px) scale(.86,1.24)',offset:.3},
+    {opacity:1,transform:'translateY(-30px) scale(.94,1.1)',offset:.42},
+    {opacity:1,transform:'translateY(6px) scale(1.18,.84)',offset:.55},
+    {opacity:1,transform:'translateY(10px) scale(1.3,.72)',offset:.64},
+    {opacity:1,transform:'translateY(-4px) scale(.94,1.07)',offset:.8},
+    {opacity:1,transform:'translateY(0) scale(1)'}],{duration:850,delay:POP+60,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(()=>capJ.kick(1.4),POP+600);
+  // 자리 잡고 나서 감정·문구·요약이 차례로 올라옴
+  setTimeout(()=>S.classList.add('show'),POP+1300);
+};
+let convoDone=false;
+$('#capOk').onclick=()=>{
+  $('#homeLine').textContent='오늘 정말 애썼어요';
+  convoDone=true; trendOK=true; homeJ.setHue(SAD,true); voiceJ.setHue(SAD,true);
+  $$('.vbg:not(.red) .hv').forEach(i=>i.style.filter=`hue-rotate(${(+i.dataset.h)*ANX/80}deg)`);
+  $('#vState').textContent='듣는 중'; $('#toText').classList.remove('hint');
+  go('home',{type:'fade',root:true});
+};
+function resetConvo(){chatRun++;vRun++;chatStarted=false;vDone=false;step=0;setPending(null);typing=false;L.innerHTML='';setEmo(0);voiceJ.setHue(0,true);
+  const tx=$('#compTx');tx.className='ph';tx.textContent='메시지 입력';$('#sendBtn').disabled=true;$('#toText').classList.remove('hint');$('#vState').textContent='듣는 중';$('#vCap').textContent='';sig('V',0);sig('F',0);$('#vPriv').style.opacity=0;}
+RESETS.push(()=>{resetConvo();convoDone=false;trendOK=false;homeJ.setHue(0,true);$('#homeLine').textContent='오늘 결과, 너무 신경 쓰지 말아요';});
+
+/* ===== 트렌드 (일간): 결과 메일 뒤 대화를 끝낸 날 ===== */
+let trendOK=false;
+const TR={
+  before:{mal:'<img src="assets/malang-thumb.png" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/malang-thumb.png" style="position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.8">',
+    emo:'평온',desc:'아침엔 결과 발표 생각에 조금 신경 쓰였어요',
+    grad:'linear-gradient(90deg,#946dea 0%,#946dea 100%)',
+    knobs:[[14,'08:10',1]],n:1,nd:'평소만큼 했어요',
+    ten:'저녁 8시쯤 가장 긴장했어요',pts:[[6,22],[8,17],[11,18],[14,16],[17,19],[19.5,14],[19.9,2],[20.25,0]],
+    mk:[[8.17,'assets/malang-thumb.png',24]],peak:20.1,
+    reco:'긴장이 오래 이어진 날엔<br>따뜻한 물로 씻고 일찍 누워볼까요?',recoF:'오늘 긴장도를 보고 골랐어요'},
+  after:{mal:'<img src="assets/malang-blue.png" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/malang-blue.png" style="position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.35">',
+    emo:'속상함',desc:'기다린 결과에 속상했지만 마음을 꺼내 놓았어요',
+    grad:'linear-gradient(90deg,#946dea 0%,#946dea 40%,#6ea8ff 55%,#6ea8ff 100%)',
+    knobs:[[14,'08:10',0],[196,'20:16',1]],n:2,nd:'평소보다 1번 더 했어요',
+    ten:'결과 메일을 받은 저녁 8시쯤 가장 긴장했어요',pts:[[6,22],[8,17],[11,18],[14,16],[17,19],[19.5,14],[19.9,2],[20.25,0],[20.5,10],[21,18]],
+    mk:[[8.17,'assets/malang-thumb.png',24],[20.6,'assets/malang-blue.png',28]],peak:20.1,
+    reco:'자책이 드는 날엔 잠들기 전<br>오늘 해낸 일 3가지를 적어볼까요?',recoF:'오늘 감정과 긴장도를 보고 골랐어요'}
+};
+function renderTrend(){
+  const D=TR[convoDone?'after':'before'];
+  if(convoDone){D.emo=emoPick.emo;D.desc=emoPick.emo==='자책'?'나를 탓한 마음까지 솔직하게 꺼내 놓았어요':'기다린 결과에 속상했지만 마음을 꺼내 놓았어요';D.reco=emoPick.emo==='자책'?'자책이 드는 날엔 잠들기 전<br>오늘 해낸 일 3가지를 적어볼까요?':'속상한 날엔 따뜻한 물로 씻고<br>조금 일찍 누워볼까요?';}
+  $('#trMalBox').innerHTML=D.mal; $('#trEmo').textContent=D.emo; $('#trDesc').textContent=D.desc;
+  $('#trBar').innerHTML=`<div class="trk"></div><div class="seg-c" style="background:${D.grad}"></div>`+
+    D.knobs.map(([x,t,sel])=>(sel?`<img src="assets/t-knob-sel.svg" style="left:${x-6}px;top:-4px;width:32px;height:32px">`:`<img src="assets/t-knob.svg" style="left:${x}px;top:2px;width:16px;height:16px">`)+`<span style="left:${x-(sel?8:11)}px">${t}</span>`).join('');
+  $('#trTalkN').textContent=D.n; $('#trTalkD').textContent=D.nd; $('#trTenTx').textContent=D.ten;
+  $('#trReco').innerHTML=D.reco; $('#trRecoF').textContent=D.recoF; $('#trChatN').textContent=`${D.n}번 이야기했어요`;
+  const X=h=>(h-6)/18*296, pts=D.pts;
+  let d=`M${X(pts[0][0])} ${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const [h0,y0]=pts[i-1],[h1,y1]=pts[i],x0=X(h0),x1=X(h1),m=(x0+x1)/2;d+=` C${m} ${y0} ${m} ${y1} ${x1} ${y1}`;}
+  const at=h=>{for(let i=1;i<pts.length;i++)if(h<=pts[i][0]){const [h0,y0]=pts[i-1],[h1,y1]=pts[i],t=(h-h0)/(h1-h0),e=t*t*(3-2*t);return y0+(y1-y0)*e;}return pts.at(-1)[1];};
+  const end=X(pts.at(-1)[0]);
+  $('#trChart').innerHTML=`<i class="gl" style="top:43px"></i><i class="gl" style="top:60px"></i>
+  <svg width="296" height="48" style="position:absolute;left:0;top:34px;overflow:visible"><defs><linearGradient id="trA" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#AD79F6" stop-opacity=".3"/><stop offset="1" stop-color="#AD79F6" stop-opacity="0"/></linearGradient><linearGradient id="trL" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#F240CB"/><stop offset="1" stop-color="#63E621"/></linearGradient></defs>
+  <path d="${d} V48 H0 Z" fill="url(#trA)"/><path d="${d}" fill="none" stroke="url(#trL)" stroke-width="2.5" stroke-linecap="round"/></svg>
+  <svg width="12" height="12" style="position:absolute;left:${X(D.peak)-6}px;top:${34+at(D.peak)-6}px"><circle cx="6" cy="6" r="4.5" fill="white" stroke="${convoDone?'#6EA8FF':'#9B6BF2'}" stroke-width="3"/></svg>
+  <div class="ax"><span>6시</span><span>9시</span><span>12시</span><span>15시</span><span>18시</span><span>21시</span><span>24시</span></div>`+
+  D.mk.map(([h,src,sz])=>`<img class="mk" src="${src}" style="left:${X(h)-sz/2}px;top:${34+at(h)-sz-6}px;width:${sz}px;height:${sz}px">`).join('');
+}
+$('#trChat').onclick=()=>go('chat');
+
+
+/* ===== 트렌드 주간 / 월간 (12.16 수요일 = 오늘) ===== */
+const STONE={calm:'<img src="assets/malang-thumb.png">',anx:'<img src="assets/malang-yellow.png"><img src="assets/malang-yellow.png" style="mix-blend-mode:screen;opacity:.5">',sad:'<img src="assets/malang-blue.png"><img src="assets/malang-blue.png" style="mix-blend-mode:screen;opacity:.35">',
+  exc:'<img src="assets/malang-excited.png"><img src="assets/malang-excited.png" style="mix-blend-mode:screen;opacity:.6">',
+  angry:'<img src="assets/malang-red-angry.png">',none:'<img src="assets/no-stone.png">'};
+const stn=k=>`<div class="stn${k==='none'?' none':''}">${STONE[k]}</div>`;
+// 규칙: 주간·월간 스톤은 하루의 마지막 대화까지 합친 결과라, 오늘 칸은 하루가 끝나기 전엔 비워둔다
+const todayK=()=>'none';
+// 12월 기록: 대화한 날만 스톤, 나머지는 빈 스톤
+const DEC={7:'exc',8:'calm',9:'calm',10:'anx',11:'calm',12:'calm',13:'exc',14:'calm',15:'anx'}; // 12.7 처음 만난 뒤 매일 대화
+function tension(el,labels,pts,peakI,sel){
+  const W=296,X=i=>6+i*(W-12)/(labels.length-1);
+  let d=`M${X(0)} ${pts[0]}`;
+  for(let i=1;i<pts.length;i++){const x0=X(i-1),x1=X(i),m=(x0+x1)/2;d+=` C${m} ${pts[i-1]} ${m} ${pts[i]} ${x1} ${pts[i]}`;}
+  const px=X(peakI),py=pts[peakI];
+  el.innerHTML=`<i class="gl" style="top:43px"></i><i class="gl" style="top:60px"></i>
+  <svg width="296" height="48" style="position:absolute;left:0;top:34px;overflow:visible"><defs><linearGradient id="${el.id}A" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#AD79F6" stop-opacity=".3"/><stop offset="1" stop-color="#AD79F6" stop-opacity="0"/></linearGradient><linearGradient id="${el.id}L" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#F240CB"/><stop offset="1" stop-color="#63E621"/></linearGradient></defs>
+  <path d="${d} V48 H${X(0)} Z" fill="url(#${el.id}A)"/><path d="${d}" fill="none" stroke="url(#${el.id}L)" stroke-width="2.5" stroke-linecap="round"/></svg>
+  <svg width="12" height="12" style="position:absolute;left:${px-6}px;top:${34+py-6}px"><circle cx="6" cy="6" r="4.5" fill="white" stroke="${convoDone?'#6EA8FF':'#9B6BF2'}" stroke-width="3"/></svg>
+  <span class="pill" style="left:${px}px">높음</span>
+  <div class="ax">${labels.map((l,i)=>`<span${i===sel?' class="sel"':''}>${l}</span>`).join('')}</div>`;
+}
+function rhythm(el,labels,bars,sel){
+  const Y=h=>8.5+((h<12?h+24:h)-23)*26/3;
+  el.innerHTML=['23시','02시','05시','08시'].map((t,i)=>`<p class="hl" style="top:${i*26}px">${t}</p><i class="gl" style="top:${8.5+i*26}px"></i>`).join('')+
+    labels.map((l,i)=>{const x=37+i*(labels.length>5?40:62);const b=bars[i];
+      return (b?`<i class="br" style="left:${x}px;top:${Y(b[0])}px;height:${Y(b[1])-Y(b[0])}px;background:${i===sel?'#d1d6db':b[2]}"></i>`:'')+`<p class="bl${i===sel?' sel':''}" style="left:${x}px">${l}</p>`;}).join('')+
+    `<div class="lg"><span><i style="background:#d1d6db"></i>낮음</span><span><i style="background:#c9b0f9"></i>중간</span><span><i style="background:#9b6bf2"></i>높음</span></div>`;
+}
+function renderWeek(){
+  const wd=['월','화','수','목','금','토','일'];
+  $('#twHead').innerHTML=wd.map((d,i)=>`<span${i===2?' class="td"':''}>${d}</span>`).join('');
+  $('#twStones').innerHTML=['calm','calm',todayK(),'none','none','none','none'].map(stn).join('');
+  $('#twBrief').textContent=convoDone?'이번 주는 결과가 나온 오늘 마음이 가장 무거웠어요':'이번 주는 평온한 날이 많았어요';
+  // 월 밤 23:40→06:40, 화 밤 00:40→07:20 (오늘 새벽, 일간과 동일)
+  rhythm($('#twRhy'),wd,[[23.67,6.67,'#9b6bf2'],[0.67,7.33,'#c9b0f9']],1);
+  if(convoDone){$('#twTenTx').textContent='수요일에 가장 긴장했어요';tension($('#twChart'),wd,[24,14,0],2,2);
+    $('#twReco').innerHTML='마음이 무거운 날엔 <br>저녁에 잠깐 걸어볼까요?';$('#twRecoF').textContent='이번 주 긴장도를 보고 골랐어요';}
+  else{$('#twTenTx').textContent='화요일에 가장 긴장했어요';tension($('#twChart'),wd,[24,4,16],1,2);
+    $('#twReco').innerHTML='화요일처럼 긴장한 날엔 <br>퇴근길에 잠깐 걸어볼까요?';$('#twRecoF').textContent='이번 주 긴장도를 보고 골랐어요';}
+}
+function renderMonth(){
+  const wd=['월','화','수','목','금','토','일'];
+  let h=`<div class="tr-wd">${wd.map(d=>`<span>${d}</span>`).join('')}</div>`;
+  const first=1; // 2026.12.1 = 화요일
+  let cells=Array(first).fill(null).concat([...Array(31)].map((_,i)=>i+1));
+  while(cells.length%7)cells.push(null);
+  for(let r=0;r<cells.length;r+=7){
+    h+='<div class="wk">'+cells.slice(r,r+7).map(d=>d===null?'<div class="dc e"></div>':
+      `<div class="dc">${stn(d===16?todayK():(DEC[d]||'none'))}<span${d===16?' class="td"':''}>${d}</span></div>`).join('')+'</div>';
+  }
+  $('#tmCal').innerHTML=h;
+  $('#tmBrief').textContent='12월은 평온한 날이 가장 많았어요';
+  $('#tmBriefF').textContent='대화한 날 10일, 오늘 스톤은 하루가 끝나면 채워져요';
+  rhythm($('#tmRhy'),['1주','2주','3주','4주','5주'],[[23.5,6.83,'#9b6bf2'],[23.83,7,'#c9b0f9'],[0.33,7.17,'#d1d6db']],2);
+  if(convoDone){$('#tmTenTx').textContent='3주차에 가장 긴장했어요';tension($('#tmChart'),['1주','2주','3주','4주','5주'],[22,16,0],2,2);
+    $('#tmReco').innerHTML='마음이 무거운 날엔 잠들기 30분 전<br>휴대폰을 내려놓아 볼까요?';$('#tmRecoF').textContent='이번 달 감정과 긴장도를 보고 골랐어요';}
+  else{$('#tmTenTx').textContent='2주차에 가장 긴장했어요';tension($('#tmChart'),['1주','2주','3주','4주','5주'],[22,6,14],1,2);
+    $('#tmReco').innerHTML='바쁜 주에는 잠들기 30분 전<br>휴대폰을 내려놓아 볼까요?';$('#tmRecoF').textContent='이번 달 수면과 긴장도를 보고 골랐어요';}
+}
+const TRDATE={trDay:'12.16 (수)',trWeek:'12.14 - 12.20',trMonth:'2026년 12월'};
+function trView(v){
+  $$('#trSeg button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  $$('#trend .trv').forEach(x=>x.classList.toggle('on',x.id===v));
+  $('#trDateTx').textContent=TRDATE[v]; $('#trScroll').scrollTop=0;
+}
+$$('#trSeg button').forEach(b=>b.onclick=()=>{if(!b.classList.contains('on'))trView(b.dataset.v);});
+
+/* ===== 마이페이지 · 내 말랑이 ===== */
+const SPEC={round:'기본 말랑이',rabbit:'토끼',flower:'꽃 말랑이',bowl:'반구 말랑이',gem:'보석 말랑이',star:'별 말랑이',cone:'콘 말랑이'};
+const OWNED=['round','rabbit','flower','bowl','gem','star','cone']; // 원본처럼 말랑이 전부 언락
+$('#colGrid').innerHTML=OWNED.map(c=>`<div class="ctile" style="position:relative"><div class="mal" style="inset:auto;left:26px;top:22px;width:110px;height:110px"><img src="${c==='round'?'assets/malang-thumb.png':'assets/ch-'+c+'-th.png'}"></div><span style="position:absolute;left:0;right:0;top:136px;text-align:center;font-size:12px;line-height:1.5;font-weight:500;color:#d9d9e1">${SPEC[c]}</span></div>`).join('');
+// 지금 기분 색이 입혀진 말랑이 (대화 후엔 파랑)
+function malImg(c,mood){
+  if(c==='round') return mood&&convoDone?'<div class="mal"><img src="assets/malang-blue.png"><img src="assets/malang-blue.png" style="mix-blend-mode:screen;opacity:.35"></div>':'<div class="mal"><img src="assets/malang-thumb.png"><img src="assets/malang-thumb.png" style="mix-blend-mode:screen;opacity:.8"></div>';
+  return `<div class="mal"${mood&&convoDone?' style="filter:hue-rotate('+ANX+'deg)"':''}><img src="assets/ch-${c}-th.png"></div>`;
+}
+const botNm=()=>names.botName||'보다';
+function renderMy(){
+  $('#myHero').innerHTML=malImg(homeCh,1); $('#myNowImg').innerHTML=malImg(homeCh,1);
+  $('#myUser').textContent=nm(); $('#myCall').textContent=nm(); $('#myNowName').textContent=botNm(); $('#myColN').textContent=OWNED.length;
+}
+function renderMyMal(){
+  $('#mmHero').innerHTML=malImg(homeCh,1); $('#mmSetImg').innerHTML=malImg(homeCh,1);
+  $('#mmName').textContent=botNm(); $('#mmSpec').textContent=SPEC[homeCh];
+  $('#mmGrid').innerHTML=OWNED.map(c=>`<button class="mbox${c===homeCh?' sel':''}" data-c="${c}" aria-pressed="${c===homeCh}">${malImg(c,0)}<span>${SPEC[c]}</span></button>`).join('');
+  $$('#mmGrid .mbox').forEach(b=>b.onclick=()=>swapMal(b.dataset.c));
+}
+function applyCh(c){
+  homeCh=c; setCh=c;
+  homeJ.setShape({...CH[c],cy:cyFor(c,HOME_CY,320,460)}); voiceJ.setShape({...CH[c],cy:cyFor(c,.469,280,420)});
+}
+function swapMal(c){
+  if(c===homeCh)return;
+  applyCh(c); renderMyMal(); renderMy();
+  $('#mmHero .mal').animate([{transform:'scale(.6,.5) translateY(30%)',opacity:.2},{transform:'scale(1.12,.9)',opacity:1,offset:.45},{transform:'scale(.95,1.05)',offset:.7},{transform:'scale(1)'}],{duration:620,easing:'cubic-bezier(.2,.9,.3,1)'});
+  homeJ.kick(1.2);
+}
+function navShade(sc,hd){sc.addEventListener('scroll',()=>hd.classList.toggle('sc',sc.scrollTop>4),{passive:true});}
+navShade($('#myScroll'),$('#myHd')); navShade($('#mmScroll'),$('#mmHd'));
+$('#mySwap').onclick=()=>go('myMal');
+$('#myCol').onclick=()=>go('collection',{type:'sheet'});
+$('#mmMore').onclick=()=>go('collection',{type:'sheet'});
+{const sv=$('#saveBtn').onclick;$('#saveBtn').onclick=()=>{sv();renderMy();renderMyMal();};}
+HOOK.my=()=>{renderMy();$('#myScroll').scrollTop=0;$('#myHd').classList.remove('sc');};
+HOOK.myMal=()=>{renderMyMal();$('#mmScroll').scrollTop=0;$('#mmHd').classList.remove('sc');};
+HOOK.trend=()=>{renderTrend();renderWeek();renderMonth();trView('trDay');};
+
+/* ===== 시나리오: 잠금화면 (결과 메일 → 심박이 내려오지 않음 → BODA가 먼저 말 걸기) ===== */
+const BODA_IC='<span class="ap"><img src="assets/malang-thumb.png"><img src="assets/malang-thumb.png" style="mix-blend-mode:screen;opacity:.8"></span>';
+const MAIL_IC='<span class="ap" style="background:#3b82f6"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" style="position:absolute;left:7px;top:7px;width:22px;height:22px"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>';
+const nbHTML=(tm,ti,bd,ic=BODA_IC)=>`${ic}<span class="c"><span class="rw"><b>${ti}</b><small>${tm}</small></span><span class="bd">${bd}</span></span>`;
+let lStage=0, lRun=0;
+const lHint=t=>{const h=$('#lHint');h.style.opacity=0;setTimeout(()=>{h.textContent=t;h.style.opacity=t?1:0;},200);};
+function buzz(){phone.classList.remove('buzz');void phone.offsetWidth;phone.classList.add('buzz');}
+function pushNb(tm,ti,bd,tap,ic){
+  const st=$('#lStack');$$('.nb',st).forEach(n=>{n.classList.add('old');n.classList.remove('tapme');});
+  const n=document.createElement(tap?'button':'div');n.className='nb';n.innerHTML=nbHTML(tm,ti,bd,ic);
+  st.prepend(n);
+  n.animate([{transform:'translateY(60px) scale(.94)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.05,.3,1)'});
+  buzz(); return n;
+}
+const fmt=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const MAIL=['메일','[인턴십 채용] 서류 전형 결과 안내\n안녕하세요. 지원해 주셔서 감사합니다. 아쉽게도…'];
+const BPM=t=>{$('#lFocusTx').textContent=t;};
+async function lockStage(k){
+  const id=++lRun; lStage=k; storySync('lock');
+  if(k===0){
+    $('#lTime').textContent='19:48';$('#lStack').innerHTML='';BPM('워치 · 심박 76 BPM');$('#lFocus').classList.add('on');lHint('');
+    await sleep(1100); if(id!==lRun)return;
+    pushNb('지금',MAIL[0],MAIL[1],false,MAIL_IC);
+    // 메일을 본 직후 심박이 튄다 (움직임은 없음)
+    for(const b of [79,84,91,97,102]){ await sleep(380); if(id!==lRun)return; BPM(`워치 · 심박 ${b} BPM`); }
+    await sleep(700); if(id!==lRun)return;
+    lHint('화면을 눌러 시간을 흘려보내요');
+  }
+  if(k===1){
+    lHint('');
+    // 30분 가까이 앉아만 있는데 심박이 내려오지 않는다 → 운동이 아닌 스트레스 신호
+    for(let m=19*60+48;m<=20*60+16;m++){ if(id!==lRun)return; $('#lTime').textContent=fmt(m);
+      BPM(`워치 · 움직임 없음 · 심박 ${98+Math.round(Math.sin(m*1.7)*4+Math.random()*4)} BPM`); await sleep(m<20*60+12?110:260); }
+    await sleep(500); if(id!==lRun)return;
+    lockStage(2);
+  }
+  if(k===2){
+    $('#lTime').textContent='20:16';
+    const n=pushNb('지금','BODA','아까부터 마음이 좀 분주해 보여요.\n괜찮다면 잠깐 이야기 나눌래요?',true);
+    n.onclick=e=>{e.stopPropagation();openFromLock();};
+    await sleep(1200); if(id!==lRun)return;
+    n.classList.add('tapme'); lHint('알림을 눌러 BODA를 열어요');
+  }
+}
+function openFromLock(){ if(lStage!==2||busy)return; lRun++; lStage=3; go('voice',{type:'open',root:true}); }
+$('#lock').addEventListener('click',e=>{ if(e.target.closest('.lbtn'))return; if(lStage===0&&$('#lHint').textContent)lockStage(1); });
+HOOK.lock=()=>lockStage(0);
+RESETS.push(()=>{lRun++;lStage=0;});
+
+/* ===== 시나리오 패널 ===== */
+const STEP_OF={voice:2,chat:3,capsule:4,home:4,trend:5,my:5,myMal:5,noti:5,notiSet:5,notiPick:5,settings:5,collection:5};
+let stepMax=0;
+function storySync(id){
+  const k=id==='lock'?(lStage>=2?1:0):(STEP_OF[id]??3);
+  stepMax=id==='lock'?k:Math.max(stepMax,k);
+  $$('#stSteps li').forEach((li,i)=>{li.classList.toggle('on',i===k);li.classList.toggle('done',i<k);});
+  const nx=$('#stNext'), cur=stack.at(-1)||id;
+  nx.disabled = (cur==='lock'&&(lStage===1||lStage>=3)) || cur==='capsule';
+  nx.textContent = cur==='home'?'트렌드 보기':cur==='trend'?'처음부터':'다음';
+}
+$('#stNext').onclick=()=>{
+  const cur=stack.at(-1);
+  if(cur==='lock'){ if(lStage===0)lockStage(1); else if(lStage===2)openFromLock(); return; }
+  if(cur==='voice'){ $('#toText').click(); return; }
+  if(cur==='chat'){ if(pending&&!typing&&$('#sendBtn').disabled)$('#comp').click(); else if(!$('#sendBtn').disabled)$('#sendBtn').click(); else{const c=$('#chatList .cv-chips [data-auto]')||$('#chatList .cv-chips .pri');c&&c.click();} return; }
+  if(cur==='home'){ go('trend',{type:'tab',root:true}); return; }
+  if(cur==='trend'){ reset(); return; }
+};
+let last=performance.now();
+(function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;JELLIES.forEach(j=>{if(j.cv.closest('.scr').classList.contains('on'))j.frame(dt);});requestAnimationFrame(loop);})(last);
+reset();
+}
+</script>
+</body>
+</html>
