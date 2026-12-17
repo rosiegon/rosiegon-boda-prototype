@@ -1200,7 +1200,9 @@ const voiceJ=new Jelly($('#voiceJelly'),{...CH.round,W:360,Hh:420,S:280,cx:.5,cy
 const capJ=new Jelly($('#capJelly'),{...CH.round,W:300,Hh:300,S:200,cx:.5,cy:.5,soft:SOFT[1]});capJ.setHue(ANX,true);
 const JELLIES=[homeJ,setJ,voiceJ,capJ];
 let emoHue=0;
-function setEmo(h){emoHue=h;voiceJ.setHue(h);$$('.vbg:not(.red) .hv').forEach(i=>i.style.filter=`hue-rotate(${(+i.dataset.h)*h/80}deg)`);}
+// 규칙: 캡슐(오늘의 스톤)을 받기 전까지 말랑이는 대화 직전 색(PRE)을 유지한다
+const PRE=0, keep=h=>convoDone?h:PRE;
+function setEmo(h){h=keep(h);emoHue=h;voiceJ.setHue(h);$$('.vbg:not(.red) .hv').forEach(i=>i.style.filter=`hue-rotate(${(+i.dataset.h)*h/80}deg)`);}
 $$('.vbg.red .hv').forEach(i=>i.style.filter=`hue-rotate(${(+i.dataset.h)*ANX/80}deg)`);
 $$('.tab[data-tab]').forEach(t=>t.onclick=()=>{const id=t.dataset.tab;if(stack.at(-1)!==id)go(id,{type:'tab',root:true});});
 $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -1250,7 +1252,7 @@ const SCRIPT=[
 ];
 const MORE={u:'이번 주말에도 좀 걸어야겠다',b:['좋아요. 일요일에 한 번 더 걸어봐요','오늘은 여기까지 정리할까요?'],h:ANX*.55,t:'오후 7:23',end:1};
 const L=$('#chatList'); let chatStarted=false, step=0, pending=null, typing=false, curHue=0;
-const avatar=h=>`<div class="cv-av" style="filter:hue-rotate(${h}deg)"><img src="assets/malang-thumb.png"><img src="assets/malang-thumb.png" style="mix-blend-mode:screen;opacity:.6"></div>`;
+const avatar=h=>`<div class="cv-av" style="filter:hue-rotate(${keep(h)}deg)"><img src="assets/malang-thumb.png"><img src="assets/malang-thumb.png" style="mix-blend-mode:screen;opacity:.6"></div>`;
 const toBottom=(sm=true)=>L.scrollTo({top:L.scrollHeight,behavior:sm?'smooth':'auto'});
 function group(who,h){const g=document.createElement('div');g.className='cv-g '+who;g.innerHTML=(who==='b'?avatar(h):'')+'<div class="cv-col"></div>';L.appendChild(g);return g;}
 function row(g,text,t,anim){
@@ -1274,7 +1276,7 @@ function renderHist(){
 }
 async function bodaSay(lines,t,h,id){
   const g=group('b',curHue); const av=$('.cv-av',g); av.classList.add('cv-in');
-  requestAnimationFrame(()=>{av.style.filter=`hue-rotate(${h}deg)`;});   curHue=h; setEmo(h);
+  requestAnimationFrame(()=>{av.style.filter=`hue-rotate(${keep(h)}deg)`;});   curHue=h; setEmo(h);
   for(let i=0;i<lines.length;i++){
     const r=row(g,'',i===lines.length-1?t:'',1); $('.cv-b',r).innerHTML='<div class="cv-dots"><i></i><i></i><i></i></div>'; toBottom();
     await sleep(650+Math.min(900,lines[i].length*28)); if(id!==chatRun)return;
