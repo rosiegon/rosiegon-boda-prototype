@@ -1286,7 +1286,10 @@ const SCRIPT=[
 const MORE={u:'이번 주말에도 좀 걸어야겠다',b:['좋아요. 일요일에 한 번 더 걸어봐요','오늘은 여기까지 정리할까요?'],h:ANX*.55,t:'오후 7:23',end:1};
 const L=$('#chatList'); let chatStarted=false, step=0, pending=null, typing=false, curHue=0;
 const avatar=h=>`<div class="cv-av" style="filter:hue-rotate(${keep(h)}deg)"><img src="assets/malang-thumb.png"><img src="assets/malang-thumb.png" style="mix-blend-mode:screen;opacity:.6"></div>`;
-const toBottom=(sm=true)=>L.scrollTo({top:L.scrollHeight,behavior:sm?'smooth':'auto'});
+// 여러 줄로 감긴 말풍선은 가장 긴 줄 폭에 맞춰 오른쪽 빈 공간을 없앰
+function fitB(b){if(!b||b.querySelector('.cv-dots'))return;b.style.width='';const r=document.createRange();r.selectNodeContents(b);const rs=[...r.getClientRects()];if(rs.length<2||!b.offsetWidth)return;const s=b.getBoundingClientRect().width/b.offsetWidth||1,cs=getComputedStyle(b),pad=cs.boxSizing==='border-box'?parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight):0;b.style.width=Math.ceil(Math.max(...rs.map(x=>x.width))/s+pad+1)+'px';b.dataset.fit=b.textContent;}
+const fitAll=()=>$$('.cv-b',L).forEach(b=>{if(b.dataset.fit!==b.textContent)fitB(b);});
+const toBottom=(sm=true)=>{fitAll();L.scrollTo({top:L.scrollHeight,behavior:sm?'smooth':'auto'});};
 function group(who,h){const g=document.createElement('div');g.className='cv-g '+who;g.innerHTML=(who==='b'?avatar(h):'')+'<div class="cv-col"></div>';L.appendChild(g);return g;}
 function row(g,text,t,anim){
   const col=$('.cv-col',g); $$('.cv-t',col).forEach(x=>x.remove());
